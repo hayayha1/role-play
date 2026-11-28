@@ -47,13 +47,13 @@ const ROUTES = {
     door: 'hatch', finalRoom: 'blackbox', finalObj: 'recorder', ending: 'truth',
     farRoom: 'blackbox',
   },
-  misty: {
-    light: { room: 'entrance', obj: 'flashlight_obj', item: 'flashlight', moves: [] },
-    reveal: { room: 'study', obj: 'desk', item: 'diary_page', moves: ['living', 'study'] },
-    gift: { npc: 'lin', item: 'diary_page' },
-    checkRoom: 'basement', checkObj: 'crate', key: 'rusty_key', moves: ['living', 'basement'],
-    door: 'iron_door', finalRoom: 'secret', finalObj: 'altar', ending: 'escape',
-    farRoom: 'secret',
+  xingye: {
+    light: { room: 'moon_pavilion', obj: 'candle_lantern_obj', item: 'candle_lantern', moves: ['screen_hall', 'moon_pavilion'] },
+    reveal: { room: 'screen_hall', obj: 'gold_screen', item: 'jade_spoon', moves: ['screen_hall'] },
+    gift: { npc: 'xingye', item: 'jade_spoon', backMoves: ['teahouse'] },
+    checkRoom: 'incense_nook', checkObj: 'incense_chest', key: 'star_key', moves: ['incense_nook'],
+    door: 'secret_door', finalRoom: 'archive_room', finalObj: 'memory_scroll', ending: 'stay_with_xingye',
+    farRoom: 'archive_room',
   },
 }
 
@@ -129,6 +129,6 @@ async function run(w) {
 
 const worlds = await api('/api/worlds')
 check(worlds.length === 5, '5 worlds served')
-for (const w of ['tang', 'kowloon', 'catcafe', 'mobius', 'misty']) await run(w)
+for (const w of ['tang', 'kowloon', 'catcafe', 'mobius', 'xingye']) await run(w)
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`)
 process.exit(failures === 0 ? 0 : 1)

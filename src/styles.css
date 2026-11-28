@@ -1,26 +1,19 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────────────
-   Original Design System: Obsidian & Warm Brass (Field-Log & Diorama)
+   Unified Black Glassmorphism Visual Novel Design Tokens
    ───────────────────────────────────────────────────────────────────── */
 :root {
-  --bg-canvas: #0b0d10;
-  --bg-panel: #111419;
-  --bg-elevated: #171b22;
-  --bg-inset: #0d1014;
-
-  --text-primary: #ece9e2;
-  --text-secondary: #989ea8;
-  --text-muted: #5f6672;
-
-  --border-hairline: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.18);
-
-  --brass: #e2b86b;
-  --brass-soft: rgba(226, 184, 107, 0.14);
-  --teal: #56b6c2;
-  --crimson: #e06c75;
-  --sage: #7ec699;
+  --vn-bg-primary: #09090c;
+  --vn-bg-deep: #121216;
+  --vn-glass: rgba(12, 12, 16, 0.52);
+  --vn-glass-dark: rgba(14, 14, 18, 0.62);
+  --vn-glass-border: rgba(255, 255, 255, 0.14);
+  --vn-accent: #e4e4e7;
+  --vn-accent-soft: #f4f4f5;
+  --vn-gold: #fde68a;
+  --vn-text: #f5f5f7;
+  --vn-text-muted: #a1a1aa;
 
   --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Newsreader", "Noto Serif SC", "Songti SC", Georgia, serif;
@@ -35,8 +28,8 @@ body,
 
 body {
   margin: 0;
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
+  background-color: var(--vn-bg-primary);
+  color: var(--vn-text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -50,11 +43,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.18);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(226, 184, 107, 0.35);
+  background: rgba(255, 255, 255, 0.35);
 }
 
 .font-serif-display {
@@ -72,43 +65,82 @@ body {
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--vn-text-muted);
 }
 
-/* Subtle architectural dot matrix background */
-.bg-dot-matrix {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-  background-size: 20px 20px;
+/* ── Glassmorphism (Unified Black) ─────────────────────────── */
+.vn-glass-panel {
+  background: var(--vn-glass);
+  border: 1px solid var(--vn-glass-border);
+  backdrop-filter: blur(20px);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
-/* Tactile brass-accented surfaces */
-.surface-card {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-hairline);
-  border-radius: 0.875rem;
+.vn-glass-card {
+  background: var(--vn-glass-dark);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
 }
 
-.surface-inset {
-  background: var(--bg-inset);
-  border: 1px solid var(--border-hairline);
-  border-radius: 0.625rem;
+.vn-glow-pill {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.12);
 }
 
-/* Subtle sound-wave bars for ambient indicator */
-@keyframes waveBar {
-  0%, 100% { transform: scaleY(0.35); }
-  50% { transform: scaleY(1); }
+/* ── Gentle Visual Novel Animations ────────────────────────── */
+@keyframes pageFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.wave-bar {
-  transform-origin: bottom;
-  animation: waveBar 1.2s ease-in-out infinite;
+.animate-vn-enter {
+  animation: pageFadeIn 450ms ease-out both;
 }
 
-@keyframes fadeUp {
+@keyframes petalDrift {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.65;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(45px, 105vh, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+.animate-petal {
+  animation: petalDrift linear infinite;
+}
+
+@keyframes sparkleDrift {
+  0%, 100% {
+    transform: translateY(0) scale(0.9);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-16px) scale(1.15);
+    opacity: 0.9;
+  }
+}
+
+.animate-sparkle {
+  animation: sparkleDrift 5s ease-in-out infinite;
+}
+
+@keyframes msgSlideIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -116,6 +148,66 @@ body {
   }
 }
 
-.animate-fade-up {
-  animation: fadeUp 200ms ease-out both;
+.animate-msg-in {
+  animation: msgSlideIn 240ms ease-out both;
+}
+
+/* Scene dialogue: anchor the title in the scene, independently of text length. */
+.vn-main-stage {
+  grid-template-rows: minmax(170px, 30dvh) minmax(0, 1fr);
+}
+
+.vn-scene-dialogue {
+  position: absolute;
+  top: 12%;
+  left: 8px;
+  width: min(420px, calc(100% - 24px));
+  max-height: 85%;
+}
+
+.vn-scene-caption {
+  position: relative;
+  isolation: isolate;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 65%);
+}
+
+.vn-scene-caption::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -28px -36px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 38% 45%, rgb(0 0 0 / 30%), rgb(0 0 0 / 12%) 45%, transparent 72%);
+}
+
+.vn-scene-name {
+  background: linear-gradient(90deg, rgb(12 12 16 / 50%), rgb(12 12 16 / 16%));
+}
+
+.vn-scene-line {
+  max-height: min(17dvh, 180px);
+  overflow-y: auto;
+  padding-inline: 4px;
+  margin: 0;
+  color: rgb(255 255 255 / 96%);
+  font-family: var(--font-serif);
+  font-size: clamp(16px, 1.3vw, 20px);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .vn-main-stage { grid-template-rows: minmax(0, 1fr); }
+  .vn-scene-dialogue {
+    top: 56%;
+    left: clamp(8px, 1.1vw, 24px);
+    width: min(420px, calc(100% - 40px));
+    max-height: calc(44% - 24px);
+  }
+  .vn-scene-line { max-height: min(24dvh, 240px); }
+}
+
+@media (min-width: 768px) and (max-height: 600px) {
+  .vn-scene-dialogue { top: 45%; max-height: calc(55% - 16px); }
+  .vn-scene-line { max-height: 23dvh; }
 }

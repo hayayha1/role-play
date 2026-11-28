@@ -262,10 +262,30 @@ export function resolveAction(world: World, state: GameState, action: Action): E
     case 'FREE_ACTION': {
       const text = action.text?.trim()
       if (!text) return invalid('你想做什么？')
+      const npcsHere = world.npcs.filter((n) => state.npcs[n.id]?.roomId === state.roomId)
+      const mentionedNpc = npcsHere.find((n) => text.includes(n.name)) ?? npcsHere[0]
+      const isRiskyAction = /(强行|撬开|打破|破门|翻找|搜查|潜行|偷|攻击|躲避|跳跃|攀爬)/.test(text)
+
+      if (mentionedNpc && !isRiskyAction) {
+        const cleanSpeech = text.replace(/^我说：?[“"]?/, '').replace(/[”"]$/, '')
+        return {
+          ok: true,
+          effects: { affinity: [{ npcId: mentionedNpc.id, delta: 1 }] },
+          npcId: mentionedNpc.id,
+          facts: [
+            `玩家在「${world.rooms.find((r) => r.id === state.roomId)?.name ?? ''}」对 ${mentionedNpc.name} 表达或互动：「${cleanSpeech}」`,
+            '请结合角色性格给出自然、沉浸的回应台词（npc_reply）',
+          ],
+          fallbackNarration: `你看向${mentionedNpc.name}，轻声开口。`,
+          fallbackNpcReply: `${mentionedNpc.name}微微抬眼望向你，若有所思地点了点头：『${cleanSpeech.slice(0, 18)}……我明白了。』`,
+        }
+      }
+
       const dice = rollD20('幸运', 10, 0)
       return {
         ok: true,
         dice,
+        npcId: mentionedNpc?.id,
         effects: {},
         facts: [
           `玩家尝试自由行动：「${text}」`,
@@ -273,8 +293,11 @@ export function resolveAction(world: World, state: GameState, action: Action): E
           '自由行动不改变物品、房间或剧情标记，只可能引起小幅数值波动',
         ],
         fallbackNarration: dice.success
-          ? `你试着${text}——竟然做到了。虽然这似乎对眼下的困局没有直接帮助。`
-          : `你试着${text}，但某种无形的阻力让一切徒劳。什么也没有发生。`,
+          ? `你试着${text}——动作干脆利落，顺利完成了尝试。`
+          : `你试着${text}，但周围的环境似乎有些阻碍，没能如愿。`,
+        fallbackNpcReply: mentionedNpc
+          ? `${mentionedNpc.name}在一旁注视着你的举动，神情微妙地变化了一下。`
+          : undefined,
       }
     }
   }

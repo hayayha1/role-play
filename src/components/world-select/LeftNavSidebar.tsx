@@ -1,4 +1,4 @@
-import { BookOpen, Cat, Compass, HelpCircle, Settings, Sparkles } from 'lucide-react'
+import { Cat, Compass, HelpCircle, Settings, Sparkles } from 'lucide-react'
 
 interface Props {
   turn: number
@@ -6,7 +6,7 @@ interface Props {
   onOpenModal: (modal: 'help' | 'settings') => void
 }
 
-export default function LeftNavSidebar({ turn, onEnterGame, onOpenModal }: Props) {
+export default function LeftNavSidebar({ onOpenModal }: Props) {
   return (
     <aside className="relative z-10 hidden h-full w-[clamp(215px,17vw,275px)] shrink-0 md:block">
       {/* Adaptive SVG ClipPath in objectBoundingBox (0..1) so it scales to any screen height without distortion */}
@@ -20,12 +20,12 @@ export default function LeftNavSidebar({ turn, onEnterGame, onOpenModal }: Props
 
       {/* Frosted-Glass Clipped Surface */}
       <div
-        className="relative flex h-full w-full flex-col bg-[#161a3d]/45 py-6 pl-5 pr-[18%] backdrop-blur-2xl"
+        className="relative flex h-full w-full flex-col bg-black/65 py-6 pl-5 pr-[18%] backdrop-blur-2xl"
         style={{ clipPath: 'url(#sidebar-bezier-clip)' }}
       >
         {/* Brand */}
         <div className="mb-10 flex items-center gap-2.5 px-1">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#c7d2fe] to-[#818cf8] text-[#1e1b4b] shadow-[0_0_16px_rgba(165,180,252,0.5)]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-[#fde68a] shadow-sm">
             <Sparkles className="h-4 w-4" />
           </div>
           <div className="min-w-0">
@@ -38,26 +38,12 @@ export default function LeftNavSidebar({ turn, onEnterGame, onOpenModal }: Props
         <nav className="flex flex-col gap-2.5">
           <button
             type="button"
-            className="flex items-center gap-2.5 rounded-full border border-white/25 bg-gradient-to-r from-[#818cf8]/45 to-[#6366f1]/15 px-3 py-2.5 text-[13px] font-medium text-white shadow-[0_0_20px_rgba(129,140,248,0.3)]"
+            className="flex items-center gap-2.5 rounded-full vn-glow-pill px-3 py-2.5 text-[13px] font-medium text-white "
           >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[#1e1b4b]">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[#18181b]">
               <Compass className="h-3.5 w-3.5" />
             </span>
             <span className="truncate">世界选择</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onEnterGame}
-            className="flex items-center gap-2.5 rounded-full px-3.5 py-2.5 text-[13px] font-medium text-white/75 transition hover:bg-white/10 hover:text-white"
-          >
-            <BookOpen className="h-4 w-4 shrink-0 text-white/65" />
-            <span className="truncate">我的故事</span>
-            {turn > 0 && (
-              <span className="ml-auto rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] text-white">
-                {turn}
-              </span>
-            )}
           </button>
 
           <button
@@ -94,7 +80,7 @@ export default function LeftNavSidebar({ turn, onEnterGame, onOpenModal }: Props
         </div>
       </div>
 
-      {/* Adaptive Purple Curve Stroke Overlay */}
+      {/* Adaptive Neutral Curve Stroke Overlay */}
       <svg
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
@@ -104,7 +90,7 @@ export default function LeftNavSidebar({ turn, onEnterGame, onOpenModal }: Props
         <path
           d="M 100,0 C 84,22 80,48 85,72 C 88,85 94,94 100,100"
           fill="none"
-          stroke="rgba(196, 181, 253, 0.38)"
+          stroke="rgba(255, 255, 255, 0.22)"
           strokeWidth="1.5"
           vectorEffect="non-scaling-stroke"
         />

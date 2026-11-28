@@ -95,11 +95,23 @@ export interface EndingDef {
   text: string
 }
 
+export interface SceneDialogue {
+  id: string
+  title: string
+  text: string
+  /** All conditions must match; later matching entries take priority. */
+  when?: {
+    flags?: string[]
+    minAffinity?: { npcId: string; value: number }
+  }
+}
+
 export interface World {
   id: string
   title: string
   tags: string[]
   intro: string
+  sceneDialogues?: SceneDialogue[]
   stats: { hp: StatDef; san: StatDef }
   badEnding: string
   theme: WorldTheme
@@ -198,11 +210,28 @@ export interface AiOutput {
     san?: number
     affinity?: Record<string, number>
   }
+  suggested_replies?: string[]
 }
 
 export interface TurnResponse {
   state: GameState
   logs: LogEntry[]
+  suggestedReplies?: string[]
+}
+
+export interface LlmConfigStatus {
+  configured: boolean
+  maskedKey: string
+  baseUrl: string
+  model: string
+}
+
+export interface TtsConfigStatus {
+  configured: boolean
+  maskedKey: string
+  defaultVoiceId: string
+  autoPlayNpc: boolean
+  npcVoices: Record<string, string>
 }
 
 export interface StateResponse {

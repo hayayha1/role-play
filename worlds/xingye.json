@@ -1,0 +1,246 @@
+{
+  "id": "xingye",
+  "title": "金箔屏风・烛影茶室",
+  "tags": ["单女主", "深度羁绊", "古风茶室"],
+  "intro": "雨夜推开老巷深处的朱漆木门，金箔屏风后烛火摇曳，茶香与沉香交织。茶室主人「星烨」正坐在灯影里等你——她说，这盏茶只能续三次，三巡过后，你必须决定是留下，还是带走那段被封存的记忆。",
+  "sceneDialogues": [
+    {
+      "id": "opening",
+      "title": "初入茶室",
+      "text": "……你来了。雨这么大，先喝一杯热茶暖暖手吧。这次，是真的想留在这里了吗？"
+    },
+    {
+      "id": "familiar",
+      "title": "茶香渐暖",
+      "text": "茶汤的热意慢慢驱散雨夜的寒凉。星烨不再只是静静打量你，偶尔抬眼，像是在确认你还坐在这里。",
+      "when": {
+        "minAffinity": {
+          "npcId": "xingye",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "trust",
+      "title": "屏风低语",
+      "text": "你们的交谈渐渐深入。星烨望向金箔屏风，又将目光收回，仿佛有一段往事正等着合适的时机开口。",
+      "when": {
+        "minAffinity": {
+          "npcId": "xingye",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "clue",
+      "title": "玉匙重现",
+      "text": "羊脂玉茶匙从星图的缝隙中重见烛光。它温润的触感，让屏风背后那段未说完的往事有了可以追寻的形状。",
+      "when": {
+        "flags": [
+          "found_gold_screen"
+        ]
+      }
+    },
+    {
+      "id": "key",
+      "title": "暗柜中的星纹",
+      "text": "紫檀暗柜终于打开，星纹铜钥静静躺在掌心。纱幔后的暗门依旧紧闭，锁孔的轮廓却已不再陌生。",
+      "when": {
+        "flags": [
+          "opened_incense_chest"
+        ]
+      }
+    },
+    {
+      "id": "threshold",
+      "title": "密阁门开",
+      "text": "屏风暗门已经开启，未完的契约与记忆茶罐就在门后。烛火轻轻摇晃，这一次，你可以亲自读完那段等待。",
+      "when": {
+        "flags": [
+          "unlocked_archive_room"
+        ]
+      }
+    }
+  ],
+  "stats": {
+    "hp": {
+      "label": "心神",
+      "icon": "🕯️"
+    },
+    "san": {
+      "label": "灵犀",
+      "icon": "✨"
+    }
+  },
+  "badEnding": "tea_cold",
+  "theme": {
+    "accent": "#B8A4FF",
+    "bg": "radial-gradient(ellipse at center, #252B59 0%, #171D43 75%)"
+  },
+  "visual": {
+    "background": "/backgrounds/teahouse.png",
+    "artStyle": "金箔屏风、摇曳烛影与梦幻紫罗兰暮光交织的东方幻想茶室",
+    "portraitStyle": "星烨立绘与半透明紫调玻璃拟态对话界面"
+  },
+  "sound": {
+    "bgm": "古筝泛音与细雨敲窗，茶汤倾注声",
+    "sfx": {
+      "pickup": "茶盏轻碰",
+      "dice": "竹签落筒",
+      "unlock": "屏风暗格开启",
+      "fail": "烛火微颤",
+      "ending": "余音绕梁"
+    }
+  },
+  "rooms": [
+    {
+      "id": "teahouse",
+      "name": "烛影茶室",
+      "x": 120,
+      "y": 190,
+      "adjacent": ["screen_hall", "incense_nook"],
+      "description": "金箔屏风折射着温暖的烛光，青瓷茶具在黑漆茶案上泛着微光。星烨正坐在主位上，目光平静地望着你。"
+    },
+    {
+      "id": "screen_hall",
+      "name": "金箔屏风廊",
+      "x": 290,
+      "y": 100,
+      "adjacent": ["teahouse", "moon_pavilion"],
+      "description": "六扇金箔山水屏风将走廊隔出幽深光影，屏风背面似乎隐约刻着极细的星图纹路。"
+    },
+    {
+      "id": "incense_nook",
+      "name": "焚香雅座",
+      "x": 290,
+      "y": 270,
+      "adjacent": ["teahouse", "archive_room"],
+      "dark": true,
+      "lightItem": "candle_lantern",
+      "description": "垂落着紫纱幔帐的角落，博山炉里青烟袅袅，角落暗柜上落着一把精致的铜锁。"
+    },
+    {
+      "id": "moon_pavilion",
+      "name": "观月竹轩",
+      "x": 470,
+      "y": 90,
+      "adjacent": ["screen_hall"],
+      "description": "推开雕花木窗便是漫天星月与细雨竹林，栏杆边放着一盏随时可以提走的琉璃烛灯。"
+    },
+    {
+      "id": "archive_room",
+      "name": "古卷密阁",
+      "x": 600,
+      "y": 250,
+      "adjacent": ["incense_nook"],
+      "locked": true,
+      "description": "金箔屏风之后的隐秘书阁，案头摆着一卷尚未写完的契约与星烨珍藏的记忆茶罐。"
+    }
+  ],
+  "objects": [
+    {
+      "id": "tea_table",
+      "roomId": "teahouse",
+      "name": "青瓷茶案",
+      "kind": "fixture",
+      "icon": "🍵",
+      "inspectText": "茶汤清冽，倒映着头顶的烛火。杯底沉着一片形状奇特的银杏叶。"
+    },
+    {
+      "id": "candle_lantern_obj",
+      "roomId": "moon_pavilion",
+      "name": "琉璃烛灯",
+      "kind": "item",
+      "icon": "🏮",
+      "itemId": "candle_lantern",
+      "inspectText": "一盏防风的紫琉璃手提烛灯，光晕柔和却足以照亮暗处。"
+    },
+    {
+      "id": "gold_screen",
+      "roomId": "screen_hall",
+      "name": "金箔星图屏风",
+      "kind": "fixture",
+      "icon": "🖼️",
+      "inspectText": "你在金箔山水的云雾夹缝中，摸到了一枚冰凉的玉质茶匙。",
+      "revealsItem": "jade_spoon"
+    },
+    {
+      "id": "incense_chest",
+      "roomId": "incense_nook",
+      "name": "紫檀暗柜",
+      "kind": "fixture",
+      "icon": "📦",
+      "requiresItem": "candle_lantern",
+      "darkText": "纱幔之后太过幽暗，你只能摸到冰凉的木纹，需要一盏灯火。",
+      "inspectText": "烛光照亮了柜门上的机关锁孔，似乎与茶道器具相合。",
+      "check": { "label": "灵巧", "dc": 11, "mod": 2 },
+      "successItem": "star_key",
+      "successText": "你拨动暗扣，暗柜轻响一声弹开，里面躺着一枚刻着『烨』字的星纹铜钥。",
+      "failText": "暗扣微微一紧，指尖被微弱的灵力轻弹了一下。",
+      "failSan": 3
+    },
+    {
+      "id": "secret_door",
+      "roomId": "incense_nook",
+      "name": "屏风暗门",
+      "kind": "fixture",
+      "icon": "🚪",
+      "inspectText": "一扇严丝合缝嵌在墙上的木门，锁孔呈星芒状。",
+      "unlockWith": "star_key",
+      "unlocksRoom": "archive_room"
+    },
+    {
+      "id": "memory_scroll",
+      "roomId": "archive_room",
+      "name": "未完的契约卷轴",
+      "kind": "fixture",
+      "icon": "📜",
+      "inspectText": "卷轴上写着你的名字，以及星烨等待了千年的约定——只要落笔，茶室的时光便会为你而停。",
+      "ending": "stay_with_xingye"
+    }
+  ],
+  "items": {
+    "candle_lantern": {
+      "name": "琉璃烛灯",
+      "icon": "🏮",
+      "description": "柔和而稳定的烛光，可照亮茶室幽暗的角落。"
+    },
+    "jade_spoon": {
+      "name": "羊脂玉茶匙",
+      "icon": "🥄",
+      "description": "温润微凉的玉质茶匙，或许是星烨遗失的贴身之物。"
+    },
+    "star_key": {
+      "name": "星纹铜钥",
+      "icon": "🗝️",
+      "description": "刻有星宿纹路的古铜钥匙，能开启焚香雅座后的密阁。"
+    }
+  },
+  "npcs": [
+    {
+      "id": "xingye",
+      "name": "星烨",
+      "roomId": "teahouse",
+      "avatar": "✨",
+      "personality": "清冷温柔又带着一丝神秘感的茶室主人，说话不紧不慢，喜欢用茶与星辰作比喻，对旅人既试探又隐隐期待。",
+      "greeting": "……你来了。雨这么大，先喝一杯热茶暖暖手吧。这次，是真的想留在这里了吗？",
+      "hintAtAffinity": 3,
+      "hint": "星烨轻声提示你：屏风背后的星图里藏着一枚玉匙，而观月竹轩的琉璃灯能照见焚香雅座的秘密。",
+      "giftBonus": {
+        "itemId": "jade_spoon",
+        "delta": 5,
+        "reply": "星烨接过羊脂玉茶匙，眼底闪过一丝温柔的涟漪：『原来你替我找回来了……』"
+      }
+    }
+  ],
+  "endings": {
+    "stay_with_xingye": {
+      "title": "星火长明 · 留驻茶室",
+      "text": "你在契约卷轴上落笔签下名字。金箔屏风后的烛火骤然明亮，窗外雨声渐歇，星烨微笑着为你斟满第三盏茶：『这一次，不用再匆匆告别了。』"
+    },
+    "tea_cold": {
+      "title": "茶凉人散",
+      "text": "三盏茶尽，烛火熄灭在黎明前的薄雾里。你独自推门走入雨夜，只记得金箔屏风后似乎曾有一双温柔的眼眸。"
+    }
+  }
+}

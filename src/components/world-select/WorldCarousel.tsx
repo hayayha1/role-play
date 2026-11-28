@@ -33,7 +33,7 @@ export default function WorldCarousel({ worlds, activeWorldId, offset, onSelectW
           type="button"
           onClick={() => onStep(-1)}
           aria-label="上一个世界"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[#1b2048]/45 text-white/85 backdrop-blur-md transition hover:border-white/50 hover:bg-[#1b2048]/75 hover:text-white"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white/85 backdrop-blur-md transition hover:border-white/50 hover:bg-white/15 hover:text-white"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -49,7 +49,7 @@ export default function WorldCarousel({ worlds, activeWorldId, offset, onSelectW
                 onClick={() => onSelectWorld(item.id)}
                 className={`group relative flex aspect-[3/5] w-full flex-col justify-end overflow-hidden rounded-[18px] text-left transition-all duration-300 ${
                   selected
-                    ? 'scale-[1.03] border-2 border-[#e0e7ff] shadow-[0_0_32px_rgba(199,210,254,0.58)]'
+                    ? 'scale-[1.03] border-2 border-white/80 shadow-[0_0_24px_rgba(255,255,255,0.18)]'
                     : 'border border-white/20 opacity-90 hover:scale-[1.01] hover:border-white/45 hover:opacity-100'
                 }`}
               >
@@ -57,10 +57,10 @@ export default function WorldCarousel({ worlds, activeWorldId, offset, onSelectW
                   className="absolute inset-0 bg-cover bg-center brightness-110 transition-transform duration-500 group-hover:scale-105"
                   style={{ backgroundImage: `url('${thumbBg}')` }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0c0f26]/95 via-[#0c0f26]/35 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#09090c]/95 via-black/35 to-transparent" />
 
                 {selected && (
-                  <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-[#fef3c7] text-[#1e1b4b] shadow-md">
+                  <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#18181b] shadow-md">
                     <Check className="h-3.5 w-3.5 stroke-[2.75]" />
                   </span>
                 )}
@@ -69,7 +69,7 @@ export default function WorldCarousel({ worlds, activeWorldId, offset, onSelectW
                   <h2 className="text-[clamp(1rem,1.2vw,1.25rem)] font-bold tracking-wide text-white drop-shadow">
                     {item.title}
                   </h2>
-                  <p className="mt-1 text-[11px] font-medium text-[#c7d2fe]">
+                  <p className="mt-1 text-[11px] font-medium text-white/70">
                     {item.tags.slice(0, 3).join(' · ')}
                   </p>
                   <p className="mt-2 line-clamp-2 text-[11px] leading-relaxed text-white/80">{item.intro}</p>
@@ -83,7 +83,7 @@ export default function WorldCarousel({ worlds, activeWorldId, offset, onSelectW
           type="button"
           onClick={() => onStep(1)}
           aria-label="下一个世界"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[#1b2048]/45 text-white/85 backdrop-blur-md transition hover:border-white/50 hover:bg-[#1b2048]/75 hover:text-white"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white/85 backdrop-blur-md transition hover:border-white/50 hover:bg-white/15 hover:text-white"
         >
           <ChevronRight className="h-4 w-4" />
         </button>

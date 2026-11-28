@@ -13,14 +13,14 @@ export default function WorldDetailPanel({ world, state, busy, onEnterGame, onRe
   const bgUrl = world.visual?.background || '/manor-bg.jpg'
 
   return (
-    <section className="hidden h-[81vh] flex-col overflow-hidden rounded-[22px] border border-white/25 bg-[#1e234e]/45 shadow-[0_20px_60px_rgba(10,12,35,0.45)] backdrop-blur-2xl lg:flex">
+    <section className="hidden h-[81vh] flex-col overflow-hidden rounded-[22px] border border-white/15 bg-[#121216]/80 shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur-2xl lg:flex">
       {/* Top Cover Image (~35% of panel height) */}
       <div className="relative h-[35%] shrink-0 overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center brightness-110"
           style={{ backgroundImage: `url('${bgUrl}')` }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1e234e] via-[#1e234e]/25 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#121216] via-[#121216]/25 to-transparent" />
       </div>
 
       {/* Bottom Details & CTA (~65% of panel height) */}
@@ -52,11 +52,11 @@ export default function WorldDetailPanel({ world, state, busy, onEnterGame, onRe
             世界特色
           </div>
           <div className="flex items-center gap-2 text-xs text-white/85">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#c7d2fe]" />
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-white/70" />
             <span>{world.rooms.length} 个互联探索区域（含迷雾与机关）</span>
           </div>
           <div className="flex items-center gap-2 text-xs text-white/85">
-            <User className="h-3.5 w-3.5 shrink-0 text-[#fbcfe8]" />
+            <User className="h-3.5 w-3.5 shrink-0 text-white/70" />
             <span className="truncate">角色：{world.npcs.map((n) => n.name).join('、')}</span>
           </div>
           <div className="flex items-center gap-2 text-xs text-white/85">
@@ -71,7 +71,7 @@ export default function WorldDetailPanel({ world, state, busy, onEnterGame, onRe
             type="button"
             disabled={busy}
             onClick={onEnterGame}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#b4c0ff] via-[#dcd4ff] to-[#fde6c4] text-sm font-semibold text-[#171923] shadow-[0_8px_28px_rgba(180,192,255,0.45)] transition hover:brightness-105 disabled:opacity-50"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#d4d4d8] via-[#f4f4f5] to-white text-sm font-semibold text-[#171923] shadow-[0_8px_28px_rgba(255,255,255,0.12)] transition hover:brightness-105 disabled:opacity-50"
           >
             <Play className="h-4 w-4 fill-current" />
             {state.turn > 0 ? `继续冒险 · 第 ${state.turn} 回合` : '进入世界'}
