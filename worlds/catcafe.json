@@ -1,0 +1,227 @@
+{
+  "id": "catcafe",
+  "title": "云端猫咖・星光烘焙屋",
+  "tags": [
+    "治愈经营",
+    "猫咪",
+    "轻松乐观"
+  ],
+  "intro": "你继承了云朵巷尽头一间落满星尘的烘焙屋。今晚是试营业前夜，可奶奶的配方本被猫叼走了，烤箱里传来均匀的呼噜声——一只会发光的橘猫睡在里面，尾巴尖一闪一闪。明早八点，第一位客人就要来了。别慌，猫咪们会帮你的（大概）。",
+  "stats": {
+    "hp": {
+      "label": "体力",
+      "icon": "🧸"
+    },
+    "san": {
+      "label": "心情",
+      "icon": "🌈"
+    }
+  },
+  "badEnding": "closed",
+  "theme": {
+    "accent": "#f9a8d4",
+    "bg": "radial-gradient(ellipse at center, #2a2233 0%, #14101c 75%)"
+  },
+  "visual": {
+    "background": "/backgrounds/catcafe.jpg",
+    "artStyle": "治愈系手绘：奶油黄、薄荷绿、星光紫，暖光窗景与漂浮星尘，吉卜力式柔软线条",
+    "portraitStyle": "emoji 头像 + 情绪标签；第二阶段升级为猫咪立绘（团子尾巴发光强度随情绪变化）"
+  },
+  "sound": {
+    "bgm": "八音盒主旋律 + 爵士刷鼓轻节奏，猫咪呼噜声做底",
+    "sfx": {
+      "pickup": "风铃叮当",
+      "dice": "猫爪轻拍",
+      "unlock": "烤箱『叮』",
+      "fail": "猫咪不满的『喵呜』",
+      "ending": "出炉铃声 + 猫群呼噜"
+    }
+  },
+  "rooms": [
+    {
+      "id": "baking",
+      "name": "烘焙间",
+      "x": 90,
+      "y": 200,
+      "adjacent": [
+        "lounge",
+        "pantry"
+      ],
+      "description": "面粉袋堆成小山，打蛋器挂在墙上像风铃。烤箱里传来呼噜声——团子把烤箱当成了恒温猫窝。"
+    },
+    {
+      "id": "lounge",
+      "name": "猫客厅",
+      "x": 270,
+      "y": 100,
+      "adjacent": [
+        "baking",
+        "greenhouse"
+      ],
+      "description": "猫爬架直通天花板，软垫上趴着七八只猫。猫店长团子占据最高处的星星吊床，俯视众生。"
+    },
+    {
+      "id": "pantry",
+      "name": "储藏室",
+      "x": 270,
+      "y": 280,
+      "adjacent": [
+        "baking",
+        "attic"
+      ],
+      "dark": true,
+      "lightItem": "star_lamp",
+      "description": "储藏室没开灯，猫群的眼睛在黑暗里像一片小星星。猫窝底下似乎压着什么——但团子在睡觉，轻一点。"
+    },
+    {
+      "id": "greenhouse",
+      "name": "星光温室",
+      "x": 470,
+      "y": 80,
+      "adjacent": [
+        "lounge"
+      ],
+      "description": "玻璃温室里种着会发光的薄荷与月见草。奶奶说过：星光面粉要在月光最亮的时候收。"
+    },
+    {
+      "id": "attic",
+      "name": "阁楼",
+      "x": 620,
+      "y": 260,
+      "adjacent": [
+        "pantry"
+      ],
+      "locked": true,
+      "description": "阁楼的小门后是奶奶的旧工作台，月光从天窗洒下来，照在一只系着蝴蝶结的配方匣上。"
+    }
+  ],
+  "objects": [
+    {
+      "id": "star_lamp_obj",
+      "roomId": "baking",
+      "name": "星星灯",
+      "kind": "item",
+      "icon": "🌟",
+      "itemId": "star_lamp",
+      "inspectText": "料理台上放着一盏星星形状的小夜灯，是奶奶的旧物。拧一下，整间屋子都温柔起来。"
+    },
+    {
+      "id": "oven",
+      "roomId": "baking",
+      "name": "烤箱",
+      "kind": "fixture",
+      "icon": "🔥",
+      "inspectText": "烤箱里的团子翻了个身，尾巴尖闪了闪，呼噜声更响了。你决定先不预热——猫命关天。"
+    },
+    {
+      "id": "food_bowl",
+      "roomId": "lounge",
+      "name": "猫食盆",
+      "kind": "fixture",
+      "icon": "🥣",
+      "inspectText": "食盆边散落着几块猫饼干。你尝了一块——意外地好吃！体力恢复了。",
+      "hpGain": 5
+    },
+    {
+      "id": "cat_bed",
+      "roomId": "pantry",
+      "name": "猫窝",
+      "kind": "fixture",
+      "icon": "🧺",
+      "requiresItem": "star_lamp",
+      "darkText": "储藏室太黑，你只听见一片呼噜声。没有灯，连猫窝在哪都摸不到。",
+      "inspectText": "星星灯的柔光里，猫窝底下露出一角金属——是阁楼小门的钥匙！但团子就睡在旁边的纸箱上。",
+      "check": {
+        "label": "温柔",
+        "dc": 10,
+        "mod": 3
+      },
+      "successItem": "paw_key",
+      "successText": "你屏住呼吸，用猫条引开团子的注意，轻轻抽出了钥匙。全程没有一只猫睁眼。完美。",
+      "failText": "『喵嗷——！』你踩响了一只惨叫鸡玩具，整个储藏室的猫都炸了毛。团子不满地瞪着你，心情受损。",
+      "failSan": 3
+    },
+    {
+      "id": "flower_bed",
+      "roomId": "greenhouse",
+      "name": "花圃",
+      "kind": "fixture",
+      "icon": "🌸",
+      "inspectText": "月见草的花圃下埋着一页塑封的纸——是奶奶配方本被叼走的那页！上面写着：『星光面包的秘诀：揉面时想着开心的事。』",
+      "revealsItem": "recipe_page"
+    },
+    {
+      "id": "attic_door",
+      "roomId": "pantry",
+      "name": "阁楼小门",
+      "kind": "fixture",
+      "icon": "🚪",
+      "inspectText": "阁楼小门上挂着猫爪形状的锁，门缝里飘出旧纸张和黄油的味道。",
+      "unlockWith": "paw_key",
+      "unlocksRoom": "attic"
+    },
+    {
+      "id": "recipe_box",
+      "roomId": "attic",
+      "name": "奶奶的配方匣",
+      "kind": "fixture",
+      "icon": "🎁",
+      "inspectText": "配方匣里是完整的星光面包配方，还有一张字条：『给继承这里的你：面包会有的，猫也会有的。第一位客人，其实是团子。』",
+      "ending": "good"
+    }
+  ],
+  "items": {
+    "star_lamp": {
+      "name": "星星灯",
+      "icon": "🌟",
+      "description": "奶奶的星星小夜灯，柔光不刺眼，最适合照储藏室。"
+    },
+    "recipe_page": {
+      "name": "配方残页",
+      "icon": "📜",
+      "description": "被猫叼走又埋进花圃的配方页：『揉面时想着开心的事。』"
+    },
+    "paw_key": {
+      "name": "猫爪钥匙",
+      "icon": "🐾",
+      "description": "猫爪形状的阁楼钥匙，从猫窝底下轻轻抽出来的。"
+    }
+  },
+  "npcs": [
+    {
+      "id": "tuanzi",
+      "name": "猫店长团子",
+      "roomId": "lounge",
+      "avatar": "🐱",
+      "personality": "会发光的橘猫，猫咖真正的店长。傲娇，说话带喵尾音，用尾巴尖闪光表达情绪。表面嫌弃你，实际一直在偷偷帮忙。",
+      "greeting": "「喵。新来的两脚兽？本店长批准你暂时使用这间屋子。表现好的话……允许摸一下下巴。」",
+      "hintAtAffinity": 6,
+      "hint": "「喵。阁楼的钥匙在储藏室猫窝底下。拿的时候轻一点——本店长在睡觉。吵醒了，扣你小鱼干。」",
+      "giftBonus": {
+        "itemId": "recipe_page",
+        "delta": 5,
+        "reply": "「喵？！这不是奶奶的配方吗……」团子的尾巴尖亮成了小灯泡，「你从温室找到的？哼，算你厉害。本店长……勉强认可你了。」"
+      }
+    },
+    {
+      "id": "xiaoman",
+      "name": "常客小满",
+      "roomId": "greenhouse",
+      "avatar": "👧",
+      "personality": "邻家女孩，猫咖头号常客，元气满满。奶奶的忘年交，知道烘焙屋所有温暖的秘密。",
+      "greeting": "「你就是新店长吧！我是小满，奶奶以前总给我留星光面包。别紧张，猫咪们比客人好说话多了！」",
+      "hintAtAffinity": 4,
+      "hint": "「奶奶说过，星光面粉要在温室月光最亮的时候收。花圃下面好像埋着什么——我上次看见团子在那儿刨土来着！」"
+    }
+  ],
+  "endings": {
+    "good": {
+      "title": "结局 · 星光出炉",
+      "text": "清晨八点，星光面包准时出炉，整条云朵巷都闻到了黄油与星星的味道。第一位客人推门进来——是团子，它郑重地坐在柜台前，用爪子推来一枚小鱼干形状的硬币。猫咖，正式开业。"
+    },
+    "closed": {
+      "title": "结局 · 打烊之夜",
+      "text": "心情归零，你累得在面粉袋边睡着了。迷迷糊糊中，猫咪们叼来小毯子盖在你身上，团子把尾巴尖调成最暖的光。没关系，明早再试一次——烘焙屋的灯，永远为认真的人亮着。"
+    }
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "id": "misty",
+  "title": "迷雾古宅",
+  "tags": [
+    "哥特悬疑",
+    "经典剧本",
+    "惊悚解谜"
+  ],
+  "intro": "暴雨夜，你为了躲雨推开了一扇虚掩的宅门。回头时，来时的路已被浓雾吞没。宅子里似乎还有别人……在迷雾彻底笼罩一切之前，找到离开的方法。",
+  "stats": {
+    "hp": {
+      "label": "HP",
+      "icon": "❤️"
+    },
+    "san": {
+      "label": "SAN",
+      "icon": "🧠"
+    }
+  },
+  "badEnding": "madness",
+  "theme": {
+    "accent": "#e2b86b",
+    "bg": "radial-gradient(ellipse at center, #141422 0%, #0a0a12 75%)"
+  },
+  "visual": {
+    "background": "/manor-bg.jpg",
+    "artStyle": "哥特暗调：深紫灰迷雾、烛光暖斑、维多利亚宅邸剪影",
+    "portraitStyle": "emoji 头像 + 情绪标签；第二阶段升级为哥特立绘"
+  },
+  "sound": {
+    "bgm": "低音弦乐 drone + 雨声，老爷钟停摆前的滴答残响",
+    "sfx": {
+      "pickup": "抽屉轻响",
+      "dice": "骰子落定",
+      "unlock": "铁门轰响",
+      "fail": "心跳骤紧",
+      "ending": "晨钟一击"
+    }
+  },
+  "rooms": [
+    {
+      "id": "entrance",
+      "name": "玄关",
+      "x": 90,
+      "y": 250,
+      "adjacent": [
+        "living"
+      ],
+      "description": "褪色的壁纸剥落大半，衣帽架上挂着几件湿漉漉的旧大衣——可外面下雨的只有你一个人。"
+    },
+    {
+      "id": "living",
+      "name": "客厅",
+      "x": 260,
+      "y": 150,
+      "adjacent": [
+        "entrance",
+        "study",
+        "basement"
+      ],
+      "description": "壁炉里的火没有温度。老爷钟的指针停在 3:33，钟摆却仍在缓慢摆动。"
+    },
+    {
+      "id": "study",
+      "name": "书房",
+      "x": 450,
+      "y": 70,
+      "adjacent": [
+        "living"
+      ],
+      "description": "墨水瓶翻倒在书桌上，字迹未干。书架上的书脊全部朝内摆放，仿佛不想被人读出书名。"
+    },
+    {
+      "id": "basement",
+      "name": "地下室入口",
+      "x": 450,
+      "y": 260,
+      "adjacent": [
+        "living",
+        "secret"
+      ],
+      "dark": true,
+      "lightItem": "flashlight",
+      "description": "向下的石阶尽头是一片浓得化不开的黑暗。没有光源，你什么都看不清。"
+    },
+    {
+      "id": "secret",
+      "name": "密室",
+      "x": 620,
+      "y": 260,
+      "adjacent": [
+        "basement"
+      ],
+      "locked": true,
+      "description": "铁门之后是一间圆形石室，中央的石匣上刻着与老爷钟相同的数字：3:33。"
+    }
+  ],
+  "objects": [
+    {
+      "id": "coat_rack",
+      "roomId": "entrance",
+      "name": "旧衣帽架",
+      "kind": "fixture",
+      "icon": "🧥",
+      "inspectText": "大衣的口袋里空空如也，只有雨水不断滴落——像是刚有人穿过它们走进来。"
+    },
+    {
+      "id": "flashlight_obj",
+      "roomId": "entrance",
+      "name": "手电筒",
+      "kind": "item",
+      "icon": "🔦",
+      "itemId": "flashlight",
+      "inspectText": "一支老式手电筒，躺在玄关的鞋柜上。电池居然还有电。"
+    },
+    {
+      "id": "fireplace",
+      "roomId": "living",
+      "name": "壁炉",
+      "kind": "fixture",
+      "icon": "🔥",
+      "inspectText": "火焰是冷的。凑近时，你在灰烬里看到半枚烧焦的指纹——不，是半枚烧焦的钥匙印。"
+    },
+    {
+      "id": "grand_clock",
+      "roomId": "living",
+      "name": "老爷钟",
+      "kind": "fixture",
+      "icon": "🕰️",
+      "inspectText": "指针停在 3:33。你盯着它看时，秒针似乎倒退了一格。一阵寒意爬上脊背。",
+      "sanCost": 3
+    },
+    {
+      "id": "desk",
+      "roomId": "study",
+      "name": "书桌",
+      "kind": "fixture",
+      "icon": "🗄️",
+      "inspectText": "抽屉没有上锁。墨迹未干的信纸上只写了一半：『钥匙在最暗的角落，千万别让它听见你……』",
+      "revealsItem": "diary_page"
+    },
+    {
+      "id": "bookshelf",
+      "roomId": "study",
+      "name": "书架",
+      "kind": "fixture",
+      "icon": "📚",
+      "inspectText": "所有书脊都朝内。你抽出一本，扉页写着：『此宅五室，其四为实，其一为梦。梦在铁门之后。』"
+    },
+    {
+      "id": "iron_door",
+      "roomId": "basement",
+      "name": "锁住的铁门",
+      "kind": "fixture",
+      "icon": "🚪",
+      "inspectText": "厚重的铁门，锁孔锈迹斑斑。门后传来极轻的、类似呼吸的声音。",
+      "unlockWith": "rusty_key",
+      "unlocksRoom": "secret"
+    },
+    {
+      "id": "crate",
+      "roomId": "basement",
+      "name": "木箱",
+      "kind": "fixture",
+      "icon": "📦",
+      "requiresItem": "flashlight",
+      "darkText": "太黑了。你只能摸到粗糙的木箱轮廓，什么也看不见。也许需要光源。",
+      "inspectText": "手电的光圈里，一口旧木箱靠在墙角，箱盖虚掩。",
+      "check": {
+        "label": "敏捷",
+        "dc": 12,
+        "mod": 2
+      },
+      "successItem": "rusty_key",
+      "successText": "你屏住呼吸掀开箱盖，动作轻得像猫。箱底的破布下，躺着一把生锈的钥匙。",
+      "failText": "箱盖『吱呀』一声巨响，黑暗深处有什么东西动了一下。你僵在原地，冷汗浸透后背。",
+      "failSan": 5
+    },
+    {
+      "id": "altar",
+      "roomId": "secret",
+      "name": "古老石匣",
+      "kind": "fixture",
+      "icon": "⚱️",
+      "inspectText": "石匣没有锁。你掀开盖子——里面是一枚黄铜门钥，和一张字条：『给找到这里的你：天快亮了。』",
+      "ending": "escape"
+    }
+  ],
+  "items": {
+    "flashlight": {
+      "name": "手电筒",
+      "icon": "🔦",
+      "description": "老式手电筒，光束稳定。也许能照亮地下室那片黑暗。"
+    },
+    "diary_page": {
+      "name": "日记残页",
+      "icon": "📜",
+      "description": "墨迹未干的残页：『钥匙在最暗的角落，千万别让它听见你……』后面的字被撕掉了。"
+    },
+    "rusty_key": {
+      "name": "生锈钥匙",
+      "icon": "🗝️",
+      "description": "一把锈迹斑斑的铁钥匙，齿痕复杂。它似乎属于某扇沉重的门。"
+    }
+  },
+  "npcs": [
+    {
+      "id": "chen",
+      "name": "管家老陈",
+      "roomId": "living",
+      "avatar": "🧓",
+      "personality": "年迈忠诚的管家，在这座宅子里待了四十年。欲言又止，知道秘密却不敢直说，对礼貌的客人会逐渐敞开心扉。说话缓慢、恭敬、带着叹息。",
+      "greeting": "「客人……这么晚了，您不该来这里的。这宅子，天黑以后就不认人了。」",
+      "hintAtAffinity": 6,
+      "hint": "「地下室……那扇铁门后面的东西，老爷不许任何人提起。您若执意要去，带上光，还有……轻一点。」"
+    },
+    {
+      "id": "lin",
+      "name": "神秘访客林小姐",
+      "roomId": "study",
+      "avatar": "👩",
+      "personality": "冷静神秘的女子，穿着不属于这个年代的长裙。似乎在调查古宅的秘密，对日记和文字线索格外感兴趣。说话简洁、锐利、偶尔带一丝玩味的笑。",
+      "greeting": "「你也是被『邀请』来的？有趣。这宅子很久没有新客人了。」",
+      "hintAtAffinity": 6,
+      "hint": "「书房的桌子里，也许有你要找的答案。另外——别太相信那口钟。」",
+      "giftBonus": {
+        "itemId": "diary_page",
+        "delta": 5,
+        "reply": "「这页日记……你从哪里找到的？给我看看——不，你自己收好。它比你想的重要。」"
+      }
+    }
+  ],
+  "endings": {
+    "escape": {
+      "title": "结局 · 破晓",
+      "text": "你握紧黄铜门钥冲向玄关。这一次，门在那里。推开它的瞬间，晨光刺破迷雾，暴雨已停。回头望去，古宅正在雾中缓缓隐去，仿佛从未存在。你逃出来了。"
+    },
+    "madness": {
+      "title": "结局 · 永夜",
+      "text": "理智归零的那一刻，你忽然觉得这宅子很温暖。壁炉的冷火很暖，停摆的钟很准时，老陈和林小姐都在对你笑。你决定永远留在这里。迷雾合拢了。"
+    }
+  }
+}

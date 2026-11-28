@@ -1,0 +1,249 @@
+{
+  "id": "tang",
+  "title": "大唐西市・奇货鉴宝录",
+  "tags": [
+    "历史轻喜剧",
+    "探宝解谜",
+    "盛唐风物"
+  ],
+  "intro": "天宝三载，上元夜前。你是西市署新来的鉴宝学徒。胡商康萨宝献上一只『自鸣铜盒』——无锁孔、无接缝，却在子夜自行鸣响，声称盒中藏着太宗朝《兰亭》摹本的线索。师父撂下话：天亮前鉴不出真伪，西市署就要赔上十年俸禄。而康萨宝看你的眼神，倒像在看一件待价而沽的奇货。",
+  "stats": {
+    "hp": {
+      "label": "体力",
+      "icon": "❤️"
+    },
+    "san": {
+      "label": "眼力",
+      "icon": "👁️"
+    }
+  },
+  "badEnding": "blunder",
+  "theme": {
+    "accent": "#f59e0b",
+    "bg": "radial-gradient(ellipse at center, #2a1a0e 0%, #120a06 75%)"
+  },
+  "visual": {
+    "background": "/backgrounds/tang.jpg",
+    "artStyle": "工笔重彩 × 唐代壁画用色：暖金、朱红、石绿，上元灯节灯笼光晕",
+    "portraitStyle": " emoji 头像 + 情绪标签；第二阶段升级为唐风立绘（圆领袍/胡服/幞头）"
+  },
+  "sound": {
+    "bgm": "琵琶与筚篥的轻快丝路小调，远处上元灯节人声底噪",
+    "sfx": {
+      "pickup": "铜铃轻响",
+      "dice": "算盘珠拨动",
+      "unlock": "铜盒机括弹开",
+      "fail": "铜锣闷响",
+      "ending": "编钟一击"
+    }
+  },
+  "rooms": [
+    {
+      "id": "west_market",
+      "name": "西市街",
+      "x": 80,
+      "y": 200,
+      "adjacent": [
+        "appraisal",
+        "hu_shop"
+      ],
+      "description": "胡姬酒肆的灯影晃在青石板上，驼铃声穿过人群。上元灯节还没到，整条街已经醉了半分。"
+    },
+    {
+      "id": "appraisal",
+      "name": "鉴宝堂",
+      "x": 250,
+      "y": 90,
+      "adjacent": [
+        "west_market",
+        "tea_house"
+      ],
+      "description": "西市署的鉴宝堂，博古架上真假混杂。案头供着那只自鸣铜盒，子夜时分它响过三声，全署的人都听见了。"
+    },
+    {
+      "id": "hu_shop",
+      "name": "胡商邸店",
+      "x": 250,
+      "y": 280,
+      "adjacent": [
+        "west_market",
+        "warehouse"
+      ],
+      "description": "康萨宝的邸店堆满粟特锦缎与琉璃器，账本用三种文字写成。他请你喝葡萄酒，杯沿的金粉比酒还贵。"
+    },
+    {
+      "id": "tea_house",
+      "name": "茶肆",
+      "x": 450,
+      "y": 70,
+      "adjacent": [
+        "appraisal"
+      ],
+      "description": "茶博士陆羽生的地盘。一壶煎茶换三条八卦，他的消息比邸店的账本还快。"
+    },
+    {
+      "id": "warehouse",
+      "name": "署中库房",
+      "x": 450,
+      "y": 260,
+      "adjacent": [
+        "hu_shop",
+        "vault"
+      ],
+      "dark": true,
+      "lightItem": "horn_lamp",
+      "description": "西市署库房积年无光，抄没的奇货堆到房梁。黑暗里偶有铜铃轻响——和那只铜盒一个调门。"
+    },
+    {
+      "id": "vault",
+      "name": "地下佛窖",
+      "x": 620,
+      "y": 260,
+      "adjacent": [
+        "warehouse"
+      ],
+      "locked": true,
+      "description": "石门之后是前朝废寺的佛窖，壁画上的飞天被烟火熏黑。中央石函刻着供养人的名字——竟与康萨宝的汉名相同。"
+    }
+  ],
+  "objects": [
+    {
+      "id": "bronze_box",
+      "roomId": "appraisal",
+      "name": "自鸣铜盒",
+      "kind": "fixture",
+      "icon": "🧰",
+      "inspectText": "铜盒通体无缝，敲之声闷。你贴耳细听，盒内似有极轻的机括声——师父说过：鉴宝先鉴心，你越急，它越响。",
+      "sanCost": 2
+    },
+    {
+      "id": "lamp_obj",
+      "roomId": "appraisal",
+      "name": "羊角灯",
+      "kind": "item",
+      "icon": "🏮",
+      "itemId": "horn_lamp",
+      "inspectText": "一盏羊角灯挂在鉴宝堂门后，灯油满着。库房的黑，得靠它破。"
+    },
+    {
+      "id": "shelf",
+      "roomId": "hu_shop",
+      "name": "胡商货架",
+      "kind": "fixture",
+      "icon": "🗄️",
+      "inspectText": "锦缎堆里压着半枚鱼符，符身刻着『内侍省』字样——这是宫里的东西，怎么会在胡商手里？",
+      "revealsItem": "fish_tally"
+    },
+    {
+      "id": "stove",
+      "roomId": "tea_house",
+      "name": "茶灶胡饼",
+      "kind": "fixture",
+      "icon": "🫓",
+      "inspectText": "茶灶上温着一炉胡饼，陆羽生摆手：『吃！鉴宝是力气活。』",
+      "hpGain": 10
+    },
+    {
+      "id": "crate",
+      "roomId": "warehouse",
+      "name": "库房木箱",
+      "kind": "fixture",
+      "icon": "📦",
+      "requiresItem": "horn_lamp",
+      "darkText": "库房黑得伸手不见五指，你只摸到冰冷的箱角。没有灯，什么都别想找到。",
+      "inspectText": "羊角灯的光圈里，一口抄没木箱贴着封条，封条年份竟是贞观年间。",
+      "check": {
+        "label": "敏捷",
+        "dc": 13,
+        "mod": 2
+      },
+      "successItem": "gilt_key",
+      "successText": "你挑开封条，箱底绸缎里躺着一把鎏金铜钥，钥柄铸成莲花纹——佛窖石门用的正是莲花锁。",
+      "failText": "封条『刺啦』一声脆响，黑暗深处铜铃骤停。你僵住不敢动，额角冷汗滴在箱盖上。",
+      "failSan": 5
+    },
+    {
+      "id": "stone_door",
+      "roomId": "warehouse",
+      "name": "佛窖石门",
+      "kind": "fixture",
+      "icon": "🚪",
+      "inspectText": "库房尽头的石门刻着莲花纹锁孔，门缝里渗出极淡的檀香味。",
+      "unlockWith": "gilt_key",
+      "unlocksRoom": "vault"
+    },
+    {
+      "id": "casket",
+      "roomId": "vault",
+      "name": "石函",
+      "kind": "fixture",
+      "icon": "⚱️",
+      "inspectText": "石函里没有《兰亭》摹本，只有一卷度牒和一封家书——康萨宝护着的，是安西战乱中遗孤的名册。铜盒自鸣，是他引你注意的『饵』。",
+      "ending": "truth"
+    }
+  ],
+  "items": {
+    "horn_lamp": {
+      "name": "羊角灯",
+      "icon": "🏮",
+      "description": "灯油满着的羊角灯，能破库房的黑。"
+    },
+    "fish_tally": {
+      "name": "半枚鱼符",
+      "icon": "🐟",
+      "description": "内侍省的鱼符残半。康萨宝见到它，脸色会变。"
+    },
+    "gilt_key": {
+      "name": "鎏金铜钥",
+      "icon": "🗝️",
+      "description": "莲花纹钥柄的鎏金铜钥，与佛窖石门的锁孔同源。"
+    }
+  },
+  "npcs": [
+    {
+      "id": "kang",
+      "name": "胡商康萨宝",
+      "roomId": "hu_shop",
+      "avatar": "🧔",
+      "personality": "粟特胡商，精明爱财却讲义气，汉话流利但激动时蹦胡语谐音。表面卖盒，实则护人。说话爱用买卖行话打比方。",
+      "greeting": "「小郎君，好眼力不如好胆量。这盒子的价钱嘛——你出多少『真心』，我让多少利。」",
+      "hintAtAffinity": 6,
+      "hint": "「铜盒的机关在『声』不在『锁』。子夜鸣响时，盒底会露出鱼符纹的凹槽……哎呀，我说多了。这杯葡萄酒算我请。」",
+      "giftBonus": {
+        "itemId": "fish_tally",
+        "delta": 5,
+        "reply": "「这鱼符……你从哪得来的？！」康萨宝的算盘珠停了半晌，「罢了。看在它份上，我送你一句真话：佛窖里的东西，比《兰亭》值钱。」"
+      }
+    },
+    {
+      "id": "lu",
+      "name": "茶博士陆羽生",
+      "roomId": "tea_house",
+      "avatar": "👲",
+      "personality": "话痨茶博士，全城八卦集散地，消息比官府快。热心肠，爱押韵，三句话不离本行。",
+      "greeting": "「茶要煎三沸，话要听三分。客官想问什么，先喝我这碗『消息茶』。」",
+      "hintAtAffinity": 4,
+      "hint": "「库房那口贞观年的箱子？前夜我送茶路过，听见里头铜铃响——和鉴宝堂那只盒子，一个调门儿！这事儿我只告诉你。」"
+    },
+    {
+      "id": "pei",
+      "name": "师父裴老",
+      "roomId": "appraisal",
+      "avatar": "👴",
+      "personality": "西市署老鉴定，毒舌心软，骂人爱用鉴宝术语。看穿一切但等徒弟自己悟。",
+      "greeting": "「眼浮、手抖、心虚——你这三样占全了。鉴宝先鉴心，去，把呼吸调匀再来。」",
+      "hintAtAffinity": 8,
+      "hint": "「盒是真的，故事是假的。康萨宝在护着什么人……你顺着库房往下查，查到佛窖，就懂了。记住，鉴宝鉴到最后，鉴的是人心。」"
+    }
+  ],
+  "endings": {
+    "truth": {
+      "title": "结局 · 真品人心",
+      "text": "天亮前，你把度牒与名册呈上。康萨宝长揖到地：『盒子是赝品，人心是真品。』师父在你鉴书上批了四个字：『可造之材』。上元灯节那夜，西市署的灯笼格外亮——据说佛窖里的遗孤们，都被妥善安置了。"
+    },
+    "blunder": {
+      "title": "结局 · 打眼",
+      "text": "眼力耗尽，你把赝品认成了真。西市署赔上十年俸禄，师父罚你抄《鉴宝要术》一百遍。抄到第三十遍你忽然懂了：打眼不可怕，打眼不认才可怕。明年上元，再来。"
+    }
+  }
+}

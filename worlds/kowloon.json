@@ -1,0 +1,259 @@
+{
+  "id": "kowloon",
+  "title": "新九龙・记忆当铺",
+  "tags": [
+    "赛博朋克",
+    "黑色侦探",
+    "记忆交易"
+  ],
+  "intro": "2087 年，新九龙城寨。你是『夜枭记忆当铺』的夜班估价师。今晚有人典当了一段不存在的记忆——画面里是你自己，在雨夜的天台扣下扳机。当票编号 000，典当人签名栏写着：明天的你。而店里的挂钟，正倒着走。",
+  "stats": {
+    "hp": {
+      "label": "机体",
+      "icon": "🦾"
+    },
+    "san": {
+      "label": "心智",
+      "icon": "🧠"
+    }
+  },
+  "badEnding": "snow",
+  "theme": {
+    "accent": "#22d3ee",
+    "bg": "radial-gradient(ellipse at center, #101426 0%, #07080f 75%)"
+  },
+  "visual": {
+    "background": "/backgrounds/kowloon.jpg",
+    "artStyle": "赛博朋克城寨雨夜：霓虹紫青、全息广告、密集招牌与电缆，黑色电影式高反差",
+    "portraitStyle": "emoji 头像 + 情绪标签；第二阶段升级为义体改造人立绘（义眼随情绪变色）"
+  },
+  "sound": {
+    "bgm": "合成器暗潮 + 雨声采样，远处城寨广播的失真人声",
+    "sfx": {
+      "pickup": "数据读取滴答",
+      "dice": "神经接口静电噪声",
+      "unlock": "磁锁泄压嘶声",
+      "fail": "义体报错低鸣",
+      "ending": "记忆回放音簇"
+    }
+  },
+  "rooms": [
+    {
+      "id": "pawn_shop",
+      "name": "当铺柜台",
+      "x": 80,
+      "y": 200,
+      "adjacent": [
+        "archive",
+        "alley"
+      ],
+      "description": "防弹玻璃后挂满记忆瓶，瓶身标签写着别人的人生。老板娘的义眼在暗处泛着琥珀色光。"
+    },
+    {
+      "id": "archive",
+      "name": "记忆库",
+      "x": 250,
+      "y": 90,
+      "adjacent": [
+        "pawn_shop",
+        "noodle"
+      ],
+      "description": "恒温的记忆存储架延伸到天花板。000 号槽位是空的——标签却还亮着，写着你的名字。"
+    },
+    {
+      "id": "alley",
+      "name": "后巷",
+      "x": 250,
+      "y": 280,
+      "adjacent": [
+        "pawn_shop",
+        "clinic"
+      ],
+      "dark": true,
+      "lightItem": "eye_lamp",
+      "description": "霓虹照不到的后巷，酸雨顺着电缆滴落。黑暗里有清理公司的人翻找着什么——他们怕光。"
+    },
+    {
+      "id": "noodle",
+      "name": "面档",
+      "x": 450,
+      "y": 70,
+      "adjacent": [
+        "archive"
+      ],
+      "description": "阿七的面档蒸汽腾腾，汤底配方二十年没变。他擦杯子的动作，像在擦某段不想被读出的记忆。"
+    },
+    {
+      "id": "clinic",
+      "name": "义体诊所",
+      "x": 450,
+      "y": 260,
+      "adjacent": [
+        "alley",
+        "vault"
+      ],
+      "description": "白医生的诊所一尘不染，冷藏柜里存的不是义体，是『记忆』。柜门上的锁是磁纹的。"
+    },
+    {
+      "id": "vault",
+      "name": "零号保险库",
+      "x": 620,
+      "y": 260,
+      "adjacent": [
+        "clinic"
+      ],
+      "locked": true,
+      "description": "保险库里只有一台老式记忆回放仪。屏幕上定格着雨夜天台——扣扳机的人，真的是你。"
+    }
+  ],
+  "objects": [
+    {
+      "id": "eye_lamp_obj",
+      "roomId": "pawn_shop",
+      "name": "义眼灯",
+      "kind": "item",
+      "icon": "🔦",
+      "itemId": "eye_lamp",
+      "inspectText": "柜台抽屉里有一支军用义眼灯，强光模式能逼退怕光的清理者。"
+    },
+    {
+      "id": "terminal",
+      "roomId": "pawn_shop",
+      "name": "典当终端",
+      "kind": "fixture",
+      "icon": "🖥️",
+      "inspectText": "你调出 000 号当票的元数据：典当时间戳是明天 03:33。系统备注只有一行——『利息：一段真相』。",
+      "sanCost": 2
+    },
+    {
+      "id": "desk",
+      "roomId": "archive",
+      "name": "档案桌",
+      "kind": "fixture",
+      "icon": "🗄️",
+      "inspectText": "档案桌的暗格里压着当票 000 的纸质存根——电子记录会被删，纸不会。存根背面有半枚指纹。",
+      "revealsItem": "ticket_000"
+    },
+    {
+      "id": "trash",
+      "roomId": "alley",
+      "name": "垃圾箱",
+      "kind": "fixture",
+      "icon": "🗑️",
+      "requiresItem": "eye_lamp",
+      "darkText": "后巷太黑，你什么都看不见，只听见翻找声越来越近。需要光源。",
+      "inspectText": "义眼灯的强光扫过，垃圾箱夹层里露出一枚记忆芯片，外壳刻着清理公司的编号——他们漏掉了这枚。",
+      "revealsItem": "memory_chip"
+    },
+    {
+      "id": "fridge",
+      "roomId": "clinic",
+      "name": "冷藏柜",
+      "kind": "fixture",
+      "icon": "🧊",
+      "inspectText": "冷藏柜的磁纹锁闪着冷光，白医生的视线跟着你的手移动。",
+      "check": {
+        "label": "洞察",
+        "dc": 14,
+        "mod": 1
+      },
+      "successItem": "mag_key",
+      "successText": "你从柜门冷凝水的纹路里读出了磁纹序列——白医生故意没擦掉它。柜内躺着一把磁纹钥匙，标签：零号。",
+      "failText": "磁纹锁发出刺耳的拒绝音，白医生头也不抬：『手别抖。』你的太阳穴突突直跳。",
+      "failSan": 6
+    },
+    {
+      "id": "vault_door",
+      "roomId": "clinic",
+      "name": "保险库门",
+      "kind": "fixture",
+      "icon": "🚪",
+      "inspectText": "零号保险库的门没有把手，只有磁纹读取槽。门后传来极轻的、雨声般的白噪声。",
+      "unlockWith": "mag_key",
+      "unlocksRoom": "vault"
+    },
+    {
+      "id": "core",
+      "roomId": "vault",
+      "name": "记忆核心",
+      "kind": "fixture",
+      "icon": "💠",
+      "inspectText": "回放仪启动。雨夜天台，你扣下扳机——击碎的是绑架妹妹的记忆贩子的无人机。这段记忆被典当，是为了让你忘记妹妹还活着，好让她安全。典当人：你自己。",
+      "ending": "truth"
+    }
+  ],
+  "items": {
+    "eye_lamp": {
+      "name": "义眼灯",
+      "icon": "🔦",
+      "description": "军用义眼灯，强光模式。后巷的清理者怕光。"
+    },
+    "ticket_000": {
+      "name": "当票000",
+      "icon": "🎫",
+      "description": "000 号当票纸质存根，典当时间戳是明天。背面有半枚指纹。"
+    },
+    "memory_chip": {
+      "name": "记忆芯片",
+      "icon": "💾",
+      "description": "清理公司漏掉的记忆芯片，外壳编号与你的义体序列号同批。"
+    },
+    "mag_key": {
+      "name": "磁纹钥匙",
+      "icon": "🗝️",
+      "description": "零号保险库的磁纹钥匙，冷凝水纹路里藏着它的序列。"
+    }
+  },
+  "npcs": [
+    {
+      "id": "owl",
+      "name": "老板娘夜枭",
+      "roomId": "pawn_shop",
+      "avatar": "👩‍🦰",
+      "personality": "慵懒毒舌的当铺老板娘，义眼随情绪变色。看似只认钱，实则守着城寨最后的规矩。说话慢，句句带刺。",
+      "greeting": "「夜班估价师，今晚的货有点意思。000 号当票……你最好别查。查了，就得赎。」",
+      "hintAtAffinity": 6,
+      "hint": "「000 号当票从不流通——除非典当人想把记忆『还』给谁。去诊所查冷藏柜，白医生欠我一个人情。还有，你的义眼灯该充电了。」",
+      "giftBonus": {
+        "itemId": "ticket_000",
+        "delta": 5,
+        "reply": "「纸质存根……你居然找到了。」夜枭的义眼第一次变成琥珀色，「聪明人。那就让你死个明白：去零号库之前，先想好你要不要赎回真相。」"
+      }
+    },
+    {
+      "id": "ah7",
+      "name": "面档老板阿七",
+      "roomId": "noodle",
+      "avatar": "👨‍🍳",
+      "personality": " former 黑客，装傻充愣的面档老板，擦杯子的动作藏着旧习惯。消息灵通，用面汤暗语说话。",
+      "greeting": "「净面一碗，加底不加价。客官，汤要趁热，话要趁凉——热话烫嘴。」",
+      "hintAtAffinity": 4,
+      "hint": "「后巷的垃圾箱最近老有清理公司的人翻。他们怕光，带支亮一点的灯。还有——他们找的东西，可能跟你有关。」"
+    },
+    {
+      "id": "bai",
+      "name": "义体医生白",
+      "roomId": "clinic",
+      "avatar": "🧑‍⚕️",
+      "personality": "冷静洁癖的义体医生，说话像手术刀一样精确。知道全部真相，但只说给准备好的人听。",
+      "greeting": "「坐。手别抖。你的心率出卖了你——你在怕一段还没想起的记忆。」",
+      "hintAtAffinity": 8,
+      "hint": "「你的义体序列号和那枚芯片……是同一批出厂。你典当过你自己。冷藏柜的磁纹，我故意没擦。去零号库吧，答案在天台的雨里。」",
+      "giftBonus": {
+        "itemId": "memory_chip",
+        "delta": 5,
+        "reply": "「芯片……你从后巷捡回来的？」白医生的手术刀停了一秒，「同批序列。你比我预计的早到了十二小时。零号库的钥匙在冷藏柜，磁纹我留给你了。」"
+      }
+    }
+  ],
+  "endings": {
+    "truth": {
+      "title": "结局 · 赎回真相",
+      "text": "记忆回放结束，雨声停了。你想起妹妹还活着，在城寨外的安全屋里等你。当票 000 的典当人是你自己——你典当这段记忆，是为了让追查者相信她已死。夜枭把当票推回来：『利息付清了。去接她吧，趁天还没亮。』"
+    },
+    "snow": {
+      "title": "结局 · 记忆雪崩",
+      "text": "心智归零的瞬间，无数段不属于你的人生同时涌入。你分不清哪段是真的，哪段是典当品。夜枭给你办了入职——从此你是当铺永远的值夜人，替别人保管人生，再也没想起自己的。"
+    }
+  }
+}

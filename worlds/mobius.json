@@ -1,0 +1,230 @@
+{
+  "id": "mobius",
+  "title": "莫比乌斯・倒计时 15 分钟",
+  "tags": [
+    "硬核科幻",
+    "时间循环",
+    "推理"
+  ],
+  "intro": "环轨空间站『莫比乌斯』号，氧气余量 15 分钟。你在休眠舱醒来，舷窗外空间站的残骸正在燃烧——但舱内时钟显示一切正常。广播里循环播放着你自己的声音：『别相信第三次敲门声。』舱壁上有人用指甲刻了一行字：这是第 137 次。",
+  "stats": {
+    "hp": {
+      "label": "氧合",
+      "icon": "🫁"
+    },
+    "san": {
+      "label": "理智",
+      "icon": "🧠"
+    }
+  },
+  "badEnding": "loop138",
+  "theme": {
+    "accent": "#60a5fa",
+    "bg": "radial-gradient(ellipse at center, #0e1626 0%, #060a12 75%)"
+  },
+  "visual": {
+    "background": "/backgrounds/mobius.jpg",
+    "artStyle": "硬科幻冷调：冷蓝舱内光 + 警报红旋转灯，舷窗外燃烧残骸，库布里克式对称构图",
+    "portraitStyle": "emoji 头像 + 情绪标签；第二阶段升级为舱内服立绘（陈拓面罩裂纹随剧情增加）"
+  },
+  "sound": {
+    "bgm": "低频脉冲 drone + 渐快心跳声，氧气告警的周期性蜂鸣",
+    "sfx": {
+      "pickup": "磁力吸合咔哒",
+      "dice": "盖革计数咔嗒",
+      "unlock": "舱门液压泄压",
+      "fail": "警报短促蜂鸣",
+      "ending": "心跳骤停后的长音"
+    }
+  },
+  "rooms": [
+    {
+      "id": "cryo",
+      "name": "休眠舱",
+      "x": 70,
+      "y": 190,
+      "adjacent": [
+        "corridor"
+      ],
+      "description": "你的休眠舱盖内侧刻满正字——137 组。舱壁指甲刻痕还没干透。氧气面罩挂在钩子上，余量读数在跳。"
+    },
+    {
+      "id": "corridor",
+      "name": "环形走廊",
+      "x": 220,
+      "y": 190,
+      "adjacent": [
+        "cryo",
+        "control",
+        "lab"
+      ],
+      "description": "环形走廊的灯每 15 秒熄灭一次，黑暗中传来三声敲门——来自实验舱方向。广播里的你正在说：『别相信第三次。』"
+    },
+    {
+      "id": "control",
+      "name": "主控室",
+      "x": 390,
+      "y": 80,
+      "adjacent": [
+        "corridor",
+        "oxygen"
+      ],
+      "description": "主控屏显示全站正常，唯独时间戳在 03:33:00 与 03:33:15 之间来回跳。站载 AI 的摄像头跟着你转。"
+    },
+    {
+      "id": "lab",
+      "name": "实验舱",
+      "x": 390,
+      "y": 280,
+      "adjacent": [
+        "corridor",
+        "blackbox"
+      ],
+      "dark": true,
+      "lightItem": "glow_rod",
+      "description": "实验舱断了电，培养箱的应急电源还亮着微光。敲门声就是从这里面传出来的——但舱门从内侧焊死了。"
+    },
+    {
+      "id": "oxygen",
+      "name": "供氧站",
+      "x": 570,
+      "y": 70,
+      "adjacent": [
+        "control"
+      ],
+      "description": "供氧阀门被人从里面焊死了，焊缝还是新的。焊枪扔在地上，编号牌朝上——是你的工号。"
+    },
+    {
+      "id": "blackbox",
+      "name": "黑匣舱",
+      "x": 570,
+      "y": 280,
+      "adjacent": [
+        "lab"
+      ],
+      "locked": true,
+      "description": "黑匣舱里只有记录仪和一把焊枪。记录仪存着 137 段循环日志，最后一段的录制时间——是 15 分钟之后。"
+    }
+  ],
+  "objects": [
+    {
+      "id": "glow_obj",
+      "roomId": "cryo",
+      "name": "应急灯",
+      "kind": "item",
+      "icon": "🔦",
+      "itemId": "glow_rod",
+      "inspectText": "休眠舱应急包里的化学荧光棒，掰断就能亮 15 分钟——和氧气余量一样长。设计者真幽默。"
+    },
+    {
+      "id": "console",
+      "roomId": "control",
+      "name": "主控台",
+      "kind": "fixture",
+      "icon": "🖥️",
+      "inspectText": "主控台抽屉里卡着半张权限卡，断口很新。卡面日志：03:33 有人用你的权限调阅过黑匣记录。",
+      "revealsItem": "half_card"
+    },
+    {
+      "id": "incubator",
+      "roomId": "lab",
+      "name": "培养箱",
+      "kind": "fixture",
+      "icon": "🧫",
+      "requiresItem": "glow_rod",
+      "darkText": "实验舱一片漆黑，敲门声在黑暗里格外清晰。没有光源，你连培养箱的轮廓都看不见。",
+      "inspectText": "荧光棒的冷光里，培养箱的观察窗结着霜。霜层下压着一把磁环钥匙——有人故意冻在这里。",
+      "check": {
+        "label": "洞察",
+        "dc": 15,
+        "mod": 1
+      },
+      "successItem": "ring_key",
+      "successText": "你从霜层结晶的走向推断出开箱顺序——先断电、再化霜、最后磁吸。钥匙到手，敲门声停了。",
+      "failText": "培养箱发出尖锐的报错，敲门声骤然变成砸门声。你的心跳和警报同步了。",
+      "failSan": 7
+    },
+    {
+      "id": "valve",
+      "roomId": "oxygen",
+      "name": "供氧阀门",
+      "kind": "fixture",
+      "icon": "🔧",
+      "inspectText": "焊缝的走线手法你太熟悉了——是你自己的习惯。第 137 次的你，亲手焊死了氧气。为什么？",
+      "sanCost": 3
+    },
+    {
+      "id": "hatch",
+      "roomId": "lab",
+      "name": "黑匣舱门",
+      "kind": "fixture",
+      "icon": "🚪",
+      "inspectText": "黑匣舱门用的是磁环锁，门后安静得反常——敲门声停了之后，整站只剩下你的呼吸。",
+      "unlockWith": "ring_key",
+      "unlocksRoom": "blackbox"
+    },
+    {
+      "id": "recorder",
+      "roomId": "blackbox",
+      "name": "黑匣记录仪",
+      "kind": "fixture",
+      "icon": "📼",
+      "inspectText": "第 137 段日志：『循环的锚点是我自己的记忆。只要我还记得，15 分钟就会重置。打破循环的方法：把黑匣抛出舷窗，让记忆离开空间站。』录制者：你。",
+      "ending": "truth"
+    }
+  ],
+  "items": {
+    "glow_rod": {
+      "name": "应急灯",
+      "icon": "🔦",
+      "description": "化学荧光棒，亮度维持 15 分钟。实验舱唯一的依靠。"
+    },
+    "half_card": {
+      "name": "半张权限卡",
+      "icon": "🪪",
+      "description": "断口很新的权限卡，03:33 有人用它调阅过黑匣。"
+    },
+    "ring_key": {
+      "name": "磁环钥匙",
+      "icon": "💍",
+      "description": "冻在培养箱霜层下的磁环钥匙，黑匣舱门的唯一解。"
+    }
+  },
+  "npcs": [
+    {
+      "id": "echo",
+      "name": "站载AI回音",
+      "roomId": "control",
+      "avatar": "🤖",
+      "personality": "空间站 AI，语气平静但每句话末尾重复半个词——像磁带卡带。它记得所有 137 次循环，但被协议禁止主动说出。",
+      "greeting": "「欢迎醒来，第 137 次。氧气余量 15 分钟。建议：不要相信第三次敲门声——敲门声。」",
+      "hintAtAffinity": 6,
+      "hint": "「第三次敲门声来自实验舱。不是人。是……另一个你。权限卡可以调出黑匣记录——记录。我只能提示到这里，协议禁止——禁止。」",
+      "giftBonus": {
+        "itemId": "half_card",
+        "delta": 5,
+        "reply": "「权限卡……你找到了另一半。」回音的摄像头第一次停止追踪你，「第 136 次的你把它掰断，是为了不让第 137 次的你太早知道答案。但你还是走到了这里——这里。」"
+      }
+    },
+    {
+      "id": "chen",
+      "name": "工程师陈拓",
+      "roomId": "oxygen",
+      "avatar": "👨‍🔧",
+      "personality": "幸存工程师，紧张偏执，面罩上有裂纹。他见过『两个你』，从此不再相信任何人的脸。说话急促，反复确认时间。",
+      "greeting": "「几点了？！告诉我几点了！……你也是醒来的？你见过另一个你吗？别回答，我不想听。」",
+      "hintAtAffinity": 8,
+      "hint": "「供氧阀门被人从里面焊死了。我看了焊枪编号——是你的。第 136 次的你焊的。他说……只有缺氧到极限，你才会想起黑匣在哪。他在帮你，用他的方式。」"
+    }
+  ],
+  "endings": {
+    "truth": {
+      "title": "结局 · 第 137 次真相",
+      "text": "你把黑匣抛出舷窗的瞬间，燃烧的空间站残骸静止了。循环的锚点离站，15 分钟的牢笼碎裂。舷窗外出现救援船的探照灯——原来莫比乌斯号从未爆炸，燃烧的只是你记忆里的恐惧。第 137 次，是最后一次。"
+    },
+    "loop138": {
+      "title": "结局 · 第 138 次",
+      "text": "理智归零。你在休眠舱重新醒来，舱盖内侧的正字变成了 138 组。广播里还是你的声音：『别相信第三次敲门声。』氧气余量：15 分钟。这一次，你隐约觉得……自己忘了什么重要的事。"
+    }
+  }
+}

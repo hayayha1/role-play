@@ -1,0 +1,234 @@
+export type Emotion = 'neutral' | 'happy' | 'angry' | 'nervous' | 'surprised'
+
+export const EMOTIONS: Emotion[] = ['neutral', 'happy', 'angry', 'nervous', 'surprised']
+
+export const EMOTION_LABEL: Record<Emotion, string> = {
+  neutral: '平静',
+  happy: '愉悦',
+  angry: '愤怒',
+  nervous: '紧张',
+  surprised: '惊讶',
+}
+
+export interface StatDef {
+  label: string
+  icon: string
+}
+
+export interface WorldTheme {
+  accent: string
+  bg: string
+}
+
+export interface WorldVisual {
+  background?: string
+  artStyle: string
+  portraitStyle: string
+}
+
+export interface WorldSound {
+  bgm: string
+  sfx: Record<string, string>
+}
+
+export interface GiftBonus {
+  itemId: string
+  delta: number
+  reply: string
+}
+
+export interface RoomDef {
+  id: string
+  name: string
+  x: number
+  y: number
+  adjacent: string[]
+  description: string
+  dark?: boolean
+  lightItem?: string
+  locked?: boolean
+}
+
+export interface ObjectDef {
+  id: string
+  roomId: string
+  name: string
+  kind: 'item' | 'fixture'
+  icon: string
+  inspectText: string
+  itemId?: string
+  sanCost?: number
+  hpGain?: number
+  revealsItem?: string
+  unlockWith?: string
+  unlocksRoom?: string
+  requiresItem?: string
+  darkText?: string
+  check?: { label: string; dc: number; mod: number }
+  successItem?: string
+  successText?: string
+  failText?: string
+  failSan?: number
+  ending?: string
+}
+
+export interface ItemDef {
+  name: string
+  icon: string
+  description: string
+}
+
+export interface NpcDef {
+  id: string
+  name: string
+  roomId: string
+  avatar: string
+  personality: string
+  greeting: string
+  hintAtAffinity: number
+  hint: string
+  giftBonus?: GiftBonus
+}
+
+export interface EndingDef {
+  title: string
+  text: string
+}
+
+export interface World {
+  id: string
+  title: string
+  tags: string[]
+  intro: string
+  stats: { hp: StatDef; san: StatDef }
+  badEnding: string
+  theme: WorldTheme
+  visual: WorldVisual
+  sound: WorldSound
+  rooms: RoomDef[]
+  objects: ObjectDef[]
+  items: Record<string, ItemDef>
+  npcs: NpcDef[]
+  endings: Record<string, EndingDef>
+}
+
+export interface WorldMeta {
+  id: string
+  title: string
+  tags: string[]
+  intro: string
+  theme: WorldTheme
+  background?: string
+}
+
+export interface NpcState {
+  roomId: string
+  affinity: number
+  emotion: Emotion
+}
+
+export interface GameState {
+  turn: number
+  hp: number
+  san: number
+  roomId: string
+  inventory: string[]
+  revealed: string[]
+  flags: Record<string, boolean>
+  npcs: Record<string, NpcState>
+  ending: string | null
+}
+
+export type LogKind = 'narration' | 'npc' | 'dice' | 'system' | 'player'
+
+export interface LogEntry {
+  id: number
+  turn: number
+  kind: LogKind
+  npcId?: string
+  emotion?: Emotion
+  text: string
+}
+
+export type Action =
+  | { type: 'MOVE'; roomId: string }
+  | { type: 'INSPECT'; targetId: string }
+  | { type: 'USE_ITEM'; itemId: string; targetId: string }
+  | { type: 'TALK'; npcId: string }
+  | { type: 'FREE_ACTION'; text: string }
+
+export interface DiceResult {
+  label: string
+  roll: number
+  mod: number
+  dc: number
+  total: number
+  success: boolean
+}
+
+export interface EngineEffects {
+  hp?: number
+  san?: number
+  affinity?: { npcId: string; delta: number }[]
+  addItems?: string[]
+  removeItems?: string[]
+  unlockRoom?: string
+  move?: string
+  flags?: Record<string, boolean>
+  ending?: string
+}
+
+export interface EngineResult {
+  ok: boolean
+  error?: string
+  dice?: DiceResult
+  effects: EngineEffects
+  facts: string[]
+  npcId?: string
+  fallbackNarration: string
+  fallbackNpcReply?: string
+}
+
+export interface AiOutput {
+  narration: string
+  npc_reply: string
+  npc_emotion: Emotion
+  state_changes: {
+    hp?: number
+    san?: number
+    affinity?: Record<string, number>
+  }
+}
+
+export interface TurnResponse {
+  state: GameState
+  logs: LogEntry[]
+}
+
+export interface StateResponse {
+  world: World
+  state: GameState
+  logs: LogEntry[]
+}
+
+export function initialState(world: World): GameState {
+  const npcs: Record<string, NpcState> = {}
+  for (const npc of world.npcs) {
+    npcs[npc.id] = { roomId: npc.roomId, affinity: 0, emotion: 'neutral' }
+  }
+  return {
+    turn: 0,
+    hp: 100,
+    san: 100,
+    roomId: world.rooms[0].id,
+    inventory: [],
+    revealed: [world.rooms[0].id],
+    flags: {},
+    npcs,
+    ending: null,
+  }
+}
+
+export function clamp(v: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, v))
+}
