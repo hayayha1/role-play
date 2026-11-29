@@ -60,7 +60,7 @@ export function resolveAction(world: World, state: GameState, action: Action): E
       }
       return {
         ok: true,
-        effects: { move: target.id },
+        effects: { move: target.id, flags: { ['visited_' + target.id]: true } },
         facts: [`玩家从「${here.name}」移动到「${target.name}」`, `房间景象：${target.description}`],
         fallbackNarration: `你走进${target.name}。${target.description}`,
       }
@@ -95,6 +95,9 @@ export function resolveAction(world: World, state: GameState, action: Action): E
       const obj = objectById(world, action.targetId)
       if (!obj || obj.roomId !== state.roomId) return invalid('这里没有那个东西。')
       if (obj.kind === 'item' && state.flags['taken_' + obj.id]) return invalid('已经拿走了。')
+      if (here.dark && here.lightItem && !state.inventory.includes(here.lightItem)) {
+        return invalid(`这里太暗，先带上${world.items[here.lightItem]?.name ?? '照明工具'}再调查。`)
+      }
 
       if (obj.kind === 'item' && obj.itemId) {
         return {
@@ -139,8 +142,8 @@ export function resolveAction(world: World, state: GameState, action: Action): E
         return {
           ok: true,
           effects: {},
-          facts: [...facts, '木箱已经被打开，里面空了'],
-          fallbackNarration: '木箱已经空了，只剩一股霉味。',
+          facts: [...facts, `${obj.name}已经被打开`],
+          fallbackNarration: `${obj.name}已经调查过了，里面没有新的线索。`,
         }
       }
 
@@ -175,6 +178,7 @@ export function resolveAction(world: World, state: GameState, action: Action): E
         facts.push(`触发结局「${world.endings[obj.ending].title}」`)
       }
 
+      effects.flags = { ...effects.flags, ['inspected_' + obj.id]: true }
       return { ok: true, effects, facts, fallbackNarration: narration }
     }
 
@@ -190,14 +194,16 @@ export function resolveAction(world: World, state: GameState, action: Action): E
             ? targetNpc.giftBonus
             : null
         const delta = gift ? gift.delta : 2
+        const giftFlag = `gift_${targetNpc.id}_${action.itemId}`
+        const alreadyShown = state.flags[giftFlag]
         return {
           ok: true,
-          effects: { affinity: [{ npcId: targetNpc.id, delta }] },
-          facts: [`玩家把「${item.name}」展示给「${targetNpc.name}」`, `好感度 +${delta}（物品保留）`],
+          effects: alreadyShown ? {} : { affinity: [{ npcId: targetNpc.id, delta }], flags: { [giftFlag]: true } },
+          facts: [`玩家把「${item.name}」展示给「${targetNpc.name}」`, alreadyShown ? '已展示过此物品，不重复增加好感' : `好感度 +${delta}（物品保留）`],
           npcId: targetNpc.id,
           fallbackNarration: `你把${item.name}递到${targetNpc.name}面前。对方的眼神起了变化。`,
           fallbackNpcReply:
-            gift?.reply ?? `「${item.name}？」${targetNpc.name}端详了片刻，若有所思。`,
+            alreadyShown ? `这件${item.name}我们已经看过了，继续寻找其他线索吧。` : gift?.reply ?? `「${item.name}？」${targetNpc.name}端详了片刻，若有所思。`,
         }
       }
 
@@ -246,8 +252,8 @@ export function resolveAction(world: World, state: GameState, action: Action): E
         reply = npc.hint
         facts.push(`好感度达到 ${npc.hintAtAffinity}，NPC 透露关键线索`)
       } else {
-        reply = `${npc.name}看了你一眼，欲言又止，最终只是叹了口气。`
-        facts.push('NPC 没有透露新信息')
+        reply = state.flags['hint_' + npc.id] ? npc.hint : `先看看周围留下的线索吧。${here.description}`
+        facts.push('NPC 结合当前线索继续交流')
       }
       return {
         ok: true,
@@ -268,16 +274,28 @@ export function resolveAction(world: World, state: GameState, action: Action): E
 
       if (mentionedNpc && !isRiskyAction) {
         const cleanSpeech = text.replace(/^我说：?[“"]?/, '').replace(/[”"]$/, '')
+        const npcState = state.npcs[mentionedNpc.id]
+        const firstMeeting = !state.flags['met_' + mentionedNpc.id]
+        const knowsHint = npcState.affinity + 1 >= mentionedNpc.hintAtAffinity
+        const revealsHint = knowsHint && !state.flags['hint_' + mentionedNpc.id]
+        const asksIdentity = /(你是谁|怎么称呼|叫什么|自我介绍)/.test(cleanSpeech)
+        const asksMeaning = /(什么意思|为什么|怎么回事|秘密|线索|怎么办|接下来)/.test(cleanSpeech)
+        const reply = revealsHint ? mentionedNpc.hint : asksIdentity ? `我是${mentionedNpc.name}。${mentionedNpc.personality}`
+          : asksMeaning ? (knowsHint ? mentionedNpc.hint : `${mentionedNpc.greeting} 先留意一下${here.name}里能调查的东西吧。`)
+          : firstMeeting ? mentionedNpc.greeting
+          : knowsHint ? mentionedNpc.hint
+          : `不用急，我们还有时间说话。${here.description}`
         return {
           ok: true,
-          effects: { affinity: [{ npcId: mentionedNpc.id, delta: 1 }] },
+          effects: { affinity: [{ npcId: mentionedNpc.id, delta: 1 }], flags: { ['met_' + mentionedNpc.id]: true, ...(knowsHint ? { ['hint_' + mentionedNpc.id]: true } : {}) } },
           npcId: mentionedNpc.id,
           facts: [
             `玩家在「${world.rooms.find((r) => r.id === state.roomId)?.name ?? ''}」对 ${mentionedNpc.name} 表达或互动：「${cleanSpeech}」`,
             '请结合角色性格给出自然、沉浸的回应台词（npc_reply）',
+            ...(revealsHint ? [`角色本轮主动透露关键信息，必须体现：${mentionedNpc.hint}`] : []),
           ],
           fallbackNarration: `你看向${mentionedNpc.name}，轻声开口。`,
-          fallbackNpcReply: `${mentionedNpc.name}微微抬眼望向你，若有所思地点了点头：『${cleanSpeech.slice(0, 18)}……我明白了。』`,
+          fallbackNpcReply: reply,
         }
       }
 

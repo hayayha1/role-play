@@ -314,5 +314,197 @@
       "title": "结局 · 记忆雪崩",
       "text": "心智归零的瞬间，无数段不属于你的人生同时涌入。你分不清哪段是真的，哪段是典当品。夜枭给你办了入职——从此你是当铺永远的值夜人，替别人保管人生，再也没想起自己的。"
     }
-  }
+  },
+  "clock": {
+    "startMinutes": 120,
+    "minutesPerTurn": 2,
+    "phases": [
+      {
+        "fromMinute": 0,
+        "label": "霓虹雨夜"
+      },
+      {
+        "fromMinute": 12,
+        "label": "电压波动"
+      },
+      {
+        "fromMinute": 24,
+        "label": "城寨深夜"
+      },
+      {
+        "fromMinute": 60,
+        "label": "夜班将尽"
+      }
+    ]
+  },
+  "playerRole": {
+    "title": "记忆当铺夜班估价师",
+    "background": "你替夜枭鉴定别人典当的记忆。今晚的零号当票却指向了你自己，签名与时间都不合常理。",
+    "openingGoal": "拿起义眼灯，去记忆库核查零号当票。",
+    "suggestedName": "夜行"
+  },
+  "quests": [
+    {
+      "id": "prepare",
+      "title": "准备照明工具",
+      "description": "到当铺柜台找到义眼灯，为幽暗区域的调查作准备。",
+      "focusObjectId": "eye_lamp_obj",
+      "completeWhen": {
+        "flags": [
+          "taken_eye_lamp_obj"
+        ]
+      }
+    },
+    {
+      "id": "trace",
+      "title": "追查关键线索",
+      "description": "前往记忆库，调查档案桌，找出故事的突破口。",
+      "focusObjectId": "desk",
+      "completeWhen": {
+        "flags": [
+          "found_desk"
+        ]
+      }
+    },
+    {
+      "id": "key",
+      "title": "取得通行的钥匙",
+      "description": "调查义体诊所里的冷藏柜。若光线不足，先准备照明；检定失败可以再试。",
+      "focusObjectId": "fridge",
+      "completeWhen": {
+        "flags": [
+          "opened_fridge"
+        ]
+      }
+    },
+    {
+      "id": "unlock",
+      "title": "打开最后的门",
+      "description": "把找到的钥匙用于保险库门，进入新的区域。",
+      "focusObjectId": "vault_door",
+      "completeWhen": {
+        "flags": [
+          "unlocked_vault"
+        ]
+      }
+    },
+    {
+      "id": "truth",
+      "title": "面对故事的答案",
+      "description": "进入零号保险库，调查记忆核心，完成这次旅程。",
+      "focusObjectId": "core",
+      "completeWhen": {
+        "ending": "truth"
+      }
+    }
+  ],
+  "clues": [
+    {
+      "id": "main_clue",
+      "title": "当票000",
+      "text": "档案桌的暗格里压着当票 000 的纸质存根——电子记录会被删，纸不会。存根背面有半枚指纹。 000 号当票纸质存根，典当时间戳是明天。背面有半枚指纹。",
+      "source": "档案桌",
+      "when": {
+        "flags": [
+          "found_desk"
+        ]
+      }
+    },
+    {
+      "id": "key_clue",
+      "title": "磁纹钥匙",
+      "text": "你从柜门冷凝水的纹路里读出了磁纹序列——白医生故意没擦掉它。柜内躺着一把磁纹钥匙，标签：零号。",
+      "source": "冷藏柜",
+      "when": {
+        "flags": [
+          "opened_fridge"
+        ]
+      }
+    },
+    {
+      "id": "door_open",
+      "title": "零号保险库已开启",
+      "text": "你已打开保险库门，可以前往零号保险库继续调查。",
+      "source": "保险库门",
+      "when": {
+        "flags": [
+          "unlocked_vault"
+        ]
+      }
+    },
+    {
+      "id": "hint_owl",
+      "title": "老板娘夜枭的提示",
+      "text": "「000 号当票从不流通——除非典当人想把记忆『还』给谁。去诊所查冷藏柜，白医生欠我一个人情。还有，你的义眼灯该充电了。」",
+      "source": "老板娘夜枭",
+      "when": {
+        "flags": [
+          "hint_owl"
+        ]
+      }
+    },
+    {
+      "id": "hint_ah7",
+      "title": "面档老板阿七的提示",
+      "text": "「后巷的垃圾箱最近老有清理公司的人翻。他们怕光，带支亮一点的灯。还有——他们找的东西，可能跟你有关。」",
+      "source": "面档老板阿七",
+      "when": {
+        "flags": [
+          "hint_ah7"
+        ]
+      }
+    },
+    {
+      "id": "hint_bai",
+      "title": "义体医生白的提示",
+      "text": "「你的义体序列号和那枚芯片……是同一批出厂。你典当过你自己。冷藏柜的磁纹，我故意没擦。去零号库吧，答案在天台的雨里。」",
+      "source": "义体医生白",
+      "when": {
+        "flags": [
+          "hint_bai"
+        ]
+      }
+    }
+  ],
+  "storyEvents": [
+    {
+      "id": "reverse_clock",
+      "title": "逆走的秒针",
+      "text": "当铺挂钟忽然倒跳了三格，柜台灯随之闪烁。零号当票的编号在终端上短暂亮起。",
+      "when": {
+        "minTurn": 3
+      }
+    },
+    {
+      "id": "noodle_visit",
+      "title": "阿七送宵夜",
+      "text": "阿七提着一碗热面来到当铺柜台，雨水沿塑料门帘滴落。他似乎也听说了今晚的怪事。",
+      "when": {
+        "minTurn": 6
+      },
+      "moves": [
+        {
+          "npcId": "ah7",
+          "roomId": "pawn_shop"
+        }
+      ]
+    },
+    {
+      "id": "owl_warning",
+      "title": "夜枭的提醒",
+      "text": "夜枭压低声音，把一张空白当票翻到背面。她开始认真对待你对零号记忆的追问。",
+      "when": {
+        "minTurn": 8,
+        "roomId": "pawn_shop",
+        "minAffinity": {
+          "npcId": "owl",
+          "value": 4
+        }
+      },
+      "npcLine": {
+        "npcId": "owl",
+        "text": "去诊所找白医生。他知道冷藏柜里留下的东西，但别把自己的记忆当成普通货。"
+      }
+    }
+  ]
 }

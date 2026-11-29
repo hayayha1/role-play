@@ -1,0 +1,9 @@
+{$DOMAIN} {
+  encode zstd gzip
+  reverse_proxy game:8787 {
+    header_up X-Real-IP {remote_host}
+    transport http {
+      response_header_timeout 60s
+    }
+  }
+}

@@ -2,6 +2,14 @@ node_modules/
 dist/
 data/
 .env
+.env.*
+!.env.example
+!.env.production.example
+server-dist/
+backups/
+*.recovery
 *.db
+*.db-wal
+*.db-shm
 *.db-journal
 *.bak.tsx

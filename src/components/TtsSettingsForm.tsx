@@ -17,7 +17,7 @@ export default function TtsSettingsForm({ npcs, onConfigChange }: Props) {
   const [status, setStatus] = useState<TtsConfigStatus | null>(null)
   const [apiKey, setApiKey] = useState('')
   const [defaultVoiceId, setDefaultVoiceId] = useState('voc_u3nxkd5578wc')
-  const [autoPlayNpc, setAutoPlayNpc] = useState(true)
+  const [autoPlayNpc, setAutoPlayNpc] = useState(false)
   const [npcVoices, setNpcVoices] = useState<Record<string, string>>({})
   const [accountVoices, setAccountVoices] = useState<Array<{ voice_id: string; name: string }>>([])
   const [loadingVoices, setLoadingVoices] = useState(false)
@@ -78,7 +78,7 @@ export default function TtsSettingsForm({ npcs, onConfigChange }: Props) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 font-semibold text-white">
           <Volume2 className="h-3.5 w-3.5 text-[#FDE68A]" />
-          <span>NPC 语音配置（BreezeBlue API）</span>
+          <span>个人语音配置（仅保存在当前浏览器会话）</span>
         </div>
         {status && (
           <span

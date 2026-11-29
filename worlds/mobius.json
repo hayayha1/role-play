@@ -283,7 +283,191 @@
     },
     "loop138": {
       "title": "结局 · 第 138 次",
-      "text": "理智归零。你在休眠舱重新醒来，舱盖内侧的正字变成了 138 组。广播里还是你的声音：『别相信第三次敲门声。』氧气余量：15 分钟。这一次，你隐约觉得……自己忘了什么重要的事。"
+      "text": "意识陷入黑暗。你在休眠舱重新醒来，舱盖内侧的正字变成了 138 组。广播里还是你的声音：『别相信第三次敲门声。』氧气余量：15 分钟。这一次，你隐约觉得……自己忘了什么重要的事。"
     }
-  }
+  },
+  "clock": {
+    "startMinutes": 198,
+    "minutesPerTurn": 0.5,
+    "phases": [
+      {
+        "fromMinute": 0,
+        "label": "苏醒 · 氧气尚存"
+      },
+      {
+        "fromMinute": 3,
+        "label": "警报回响"
+      },
+      {
+        "fromMinute": 7,
+        "label": "供氧下降"
+      },
+      {
+        "fromMinute": 10,
+        "label": "缺氧警戒"
+      }
+    ],
+    "deadlineMinutes": 15
+  },
+  "playerRole": {
+    "title": "第137次苏醒者",
+    "background": "你在休眠舱醒来，记不起此前的循环。广播使用着你的声音，站载AI与幸存工程师都知道一些你遗忘的事。",
+    "openingGoal": "移动、交谈和调查各消耗30秒，检定失败也会计时。先拿应急灯，去主控室寻找权限记录。",
+    "suggestedName": "未名"
+  },
+  "quests": [
+    {
+      "id": "prepare",
+      "title": "准备照明工具",
+      "description": "到休眠舱找到应急灯，为幽暗区域的调查作准备。",
+      "focusObjectId": "glow_obj",
+      "completeWhen": {
+        "flags": [
+          "taken_glow_obj"
+        ]
+      }
+    },
+    {
+      "id": "trace",
+      "title": "追查关键线索",
+      "description": "前往主控室，调查主控台，找出故事的突破口。",
+      "focusObjectId": "console",
+      "completeWhen": {
+        "flags": [
+          "found_console"
+        ]
+      }
+    },
+    {
+      "id": "key",
+      "title": "取得通行的钥匙",
+      "description": "调查实验舱里的培养箱。若光线不足，先准备照明；检定失败可以再试。",
+      "focusObjectId": "incubator",
+      "completeWhen": {
+        "flags": [
+          "opened_incubator"
+        ]
+      }
+    },
+    {
+      "id": "unlock",
+      "title": "打开最后的门",
+      "description": "把找到的钥匙用于黑匣舱门，进入新的区域。",
+      "focusObjectId": "hatch",
+      "completeWhen": {
+        "flags": [
+          "unlocked_blackbox"
+        ]
+      }
+    },
+    {
+      "id": "truth",
+      "title": "面对故事的答案",
+      "description": "进入黑匣舱，调查黑匣记录仪，完成这次旅程。",
+      "focusObjectId": "recorder",
+      "completeWhen": {
+        "ending": "truth"
+      }
+    }
+  ],
+  "clues": [
+    {
+      "id": "main_clue",
+      "title": "半张权限卡",
+      "text": "主控台抽屉里卡着半张权限卡，断口很新。卡面日志：03:33 有人用你的权限调阅过黑匣记录。 断口很新的权限卡，03:33 有人用它调阅过黑匣。",
+      "source": "主控台",
+      "when": {
+        "flags": [
+          "found_console"
+        ]
+      }
+    },
+    {
+      "id": "key_clue",
+      "title": "磁环钥匙",
+      "text": "你从霜层结晶的走向推断出开箱顺序——先断电、再化霜、最后磁吸。钥匙到手，敲门声停了。",
+      "source": "培养箱",
+      "when": {
+        "flags": [
+          "opened_incubator"
+        ]
+      }
+    },
+    {
+      "id": "door_open",
+      "title": "黑匣舱已开启",
+      "text": "你已打开黑匣舱门，可以前往黑匣舱继续调查。",
+      "source": "黑匣舱门",
+      "when": {
+        "flags": [
+          "unlocked_blackbox"
+        ]
+      }
+    },
+    {
+      "id": "hint_echo",
+      "title": "站载AI回音的提示",
+      "text": "「第三次敲门声来自实验舱。不是人。是……另一个你。权限卡可以调出黑匣记录——记录。我只能提示到这里，协议禁止——禁止。」",
+      "source": "站载AI回音",
+      "when": {
+        "flags": [
+          "hint_echo"
+        ]
+      }
+    },
+    {
+      "id": "hint_chen",
+      "title": "工程师陈拓的提示",
+      "text": "「供氧阀门被人从里面焊死了。我看了焊枪编号——是你的。第 136 次的你焊的。他说……只有缺氧到极限，你才会想起黑匣在哪。他在帮你，用他的方式。」",
+      "source": "工程师陈拓",
+      "when": {
+        "flags": [
+          "hint_chen"
+        ]
+      }
+    }
+  ],
+  "storyEvents": [
+    {
+      "id": "first_knock",
+      "title": "第一次敲门声",
+      "text": "舱壁深处传来一下敲击，随即恢复寂静。广播中的回音停顿了一瞬。",
+      "when": {
+        "minTurn": 3
+      }
+    },
+    {
+      "id": "engineer_moves",
+      "title": "走廊里的工程师",
+      "text": "陈拓离开供氧站，赶到环形走廊检查管线。他的手电光从舱门缝中扫过。",
+      "when": {
+        "minTurn": 6
+      },
+      "moves": [
+        {
+          "npcId": "chen",
+          "roomId": "corridor"
+        }
+      ]
+    },
+    {
+      "id": "third_knock",
+      "title": "第三次敲门声",
+      "text": "实验舱方向连响三下，节奏与你的心跳出奇相似。广播再次提醒：不要相信第三次敲门声。",
+      "when": {
+        "minTurn": 9,
+        "flags": [
+          "event_first_knock"
+        ]
+      }
+    },
+    {
+      "id": "oxygen_warning",
+      "title": "氧气警戒",
+      "text": "氧气警示由黄转红，面罩边缘开始凝起雾气。距离最后的供氧中断只剩五分钟。",
+      "when": {
+        "minElapsedMinutes": 10
+      }
+    }
+  ]
 }

@@ -115,9 +115,9 @@ export default function WorldSelectScreen({
             <div className="min-h-0 flex-1 overflow-y-auto pr-1">
               {modal === 'help' ? (
                 <ul className="space-y-2 text-xs leading-relaxed text-white/85">
-                  <li>• 点击沙盒地图上的相邻房间即可移动并点亮迷雾。</li>
-                  <li>• 点击当前房间的物件或角色进行调查与对话。</li>
-                  <li>• 将随身行囊里的道具拖拽到地图物件或角色身上即可使用。</li>
+                  <li>• 进入世界后，点击推荐选项推进剧情，或打开「探索与背包」查看地点与物件。</li>
+                  <li>• 点击当前场景中的调查、交谈或道具选项完成操作。</li>
+                  <li>• 每回合自动保存；在设置中生成私密恢复码，可在其他设备找回进度。</li>
                   <li>• 也可以在右下角直接输入任意自由行动或对话。</li>
                 </ul>
               ) : (
@@ -125,7 +125,7 @@ export default function WorldSelectScreen({
                   <LlmSettingsForm />
                   <TtsSettingsForm npcs={world.npcs} />
                   <p className="text-[11px] leading-relaxed text-white/65">
-                    配置后将实时生效并保存于本地。所有剧本均支持 SQLite 自动存档。
+                    个人密钥由本站转发至所选服务商，不写入服务器存档。<a href="/privacy.html" target="_blank" rel="noreferrer" className="underline">隐私与存档说明</a>
                   </p>
                 </div>
               )}

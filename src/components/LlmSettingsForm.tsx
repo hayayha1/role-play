@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, Copy, KeyRound, UserCheck } from 'lucide-react'
-import { getLocalLlmConfig, getPlayerId, setLocalLlmConfig, setPlayerId } from '../api'
+import { CheckCircle2, KeyRound } from 'lucide-react'
+import { getLocalLlmConfig, setLocalLlmConfig, testLlmConfig } from '../api'
+import SaveSettingsForm from './SaveSettingsForm'
 import { roleplayApi } from '../services/roleplayApi'
 
 export default function LlmSettingsForm() {
@@ -10,14 +11,19 @@ export default function LlmSettingsForm() {
   const [model, setModel] = useState(initial.model)
   const [serverHasDefault, setServerHasDefault] = useState(false)
   const [savedMsg, setSavedMsg] = useState<string | null>(null)
-
-  const [playerCode, setPlayerCode] = useState(getPlayerId())
-  const [codeMsg, setCodeMsg] = useState<string | null>(null)
+  const [testing, setTesting] = useState(false)
+  const [testMessage, setTestMessage] = useState('')
 
   useEffect(() => {
     roleplayApi
       .getServerConfig()
-      .then((res) => setServerHasDefault(res.configured))
+      .then((res) => {
+        setServerHasDefault(res.configured)
+        if (res.configured && !initial.apiKey.trim()) {
+          setBaseUrl(res.baseUrl)
+          setModel(res.model)
+        }
+      })
       .catch(() => {})
   }, [])
 
@@ -30,22 +36,6 @@ export default function LlmSettingsForm() {
     })
     setSavedMsg(apiKey.trim() ? '已保存在你的浏览器中（仅你本人使用）' : '已清空个人 Key')
     window.setTimeout(() => setSavedMsg(null), 2500)
-  }
-
-  function handleCopyCode() {
-    navigator.clipboard?.writeText(playerCode).catch(() => {})
-    setCodeMsg('已复制存档码，换设备时输入即可恢复进度')
-    window.setTimeout(() => setCodeMsg(null), 2500)
-  }
-
-  function handleApplyCode() {
-    const cleaned = playerCode.trim()
-    if (!/^[a-zA-Z0-9_-]{1,64}$/.test(cleaned)) {
-      setCodeMsg('存档码仅支持 1~64 位字母、数字、下划线或短横线')
-      return
-    }
-    setPlayerId(cleaned)
-    window.location.reload()
   }
 
   return (
@@ -116,45 +106,32 @@ export default function LlmSettingsForm() {
         <div className="flex items-center justify-between pt-1">
           <span className="text-[11px] text-emerald-300">{savedMsg ?? ''}</span>
           <button
+            type="button"
+            disabled={testing}
+            onClick={async () => {
+              setTesting(true)
+              setTestMessage('正在测试连接……')
+              try {
+                const result = await testLlmConfig({ apiKey, baseUrl, model })
+                setTestMessage(result.message)
+              } catch { setTestMessage('无法连接，请检查服务是否启动。') }
+              finally { setTesting(false) }
+            }}
+            className="rounded-full border border-white/25 px-3 py-1.5 text-xs disabled:opacity-50"
+          >
+            {testing ? '测试中……' : '测试连接'}
+          </button>
+          <button
             type="submit"
             className="rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-black transition hover:bg-white/90"
           >
             保存个人配置
           </button>
         </div>
+        {testMessage && <p role="status" className="text-[11px] text-white/80">{testMessage}</p>}
       </form>
 
-      {/* Player Save Isolation / Cross-device Migration Code */}
-      <div className="space-y-2 rounded-xl border border-white/15 bg-black/35 p-4">
-        <div className="flex items-center gap-1.5 font-semibold text-white">
-          <UserCheck className="h-3.5 w-3.5 text-[#FDE68A]" />
-          <span>专属存档识别码（多玩家隔离 · 跨设备可恢复）</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <input
-            type="text"
-            value={playerCode}
-            onChange={(e) => setPlayerCode(e.target.value)}
-            className="font-mono-tech min-w-0 flex-1 rounded-lg border border-white/15 bg-black/50 px-3 py-1.5 text-xs text-white focus:border-white/45 focus:outline-none"
-          />
-          <button
-            type="button"
-            onClick={handleCopyCode}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs text-white hover:bg-white/20"
-          >
-            <Copy className="h-3 w-3" />
-            复制
-          </button>
-          <button
-            type="button"
-            onClick={handleApplyCode}
-            className="rounded-lg bg-white/90 px-3 py-1.5 text-xs font-semibold text-black hover:bg-white"
-          >
-            切换存档
-          </button>
-        </div>
-        {codeMsg && <p className="text-[11px] text-white/70">{codeMsg}</p>}
-      </div>
+      <SaveSettingsForm />
     </div>
   )
 }

@@ -1,0 +1,64 @@
+services:
+  game:
+    build: .
+    image: roleplay-game:local
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 8787
+      PUBLIC_ORIGIN: https://${DOMAIN:?Set DOMAIN in .env.production}
+      TRUST_PROXY: "1"
+      ALLOWED_AI_ORIGINS: ${ALLOWED_AI_ORIGINS:-https://api.deepseek.com,https://api.openai.com,https://api.api2cn.com}
+    volumes:
+      - game_data:/data
+    expose:
+      - "8787"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    stop_grace_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env.production}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      game:
+        condition: service_healthy
+  backup:
+    image: roleplay-game:local
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PUBLIC_ORIGIN: https://${DOMAIN:?Set DOMAIN in .env.production}
+    command: ["node", "server-dist/scripts/backup.js", "--daily"]
+    healthcheck:
+      disable: true
+    volumes:
+      - game_data:/data
+      - backup_data:/backups
+    depends_on:
+      game:
+        condition: service_healthy
+volumes:
+  game_data:
+  backup_data:
+  caddy_data:
+  caddy_config:

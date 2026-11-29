@@ -304,5 +304,197 @@
       "title": "结局 · 打眼",
       "text": "眼力耗尽，你把赝品认成了真。西市署赔上十年俸禄，师父罚你抄《鉴宝要术》一百遍。抄到第三十遍你忽然懂了：打眼不可怕，打眼不认才可怕。明年上元，再来。"
     }
-  }
+  },
+  "clock": {
+    "startMinutes": 1320,
+    "minutesPerTurn": 3,
+    "phases": [
+      {
+        "fromMinute": 0,
+        "label": "上元前夜"
+      },
+      {
+        "fromMinute": 18,
+        "label": "更鼓渐急"
+      },
+      {
+        "fromMinute": 36,
+        "label": "子夜将近"
+      },
+      {
+        "fromMinute": 120,
+        "label": "夜市渐散"
+      }
+    ]
+  },
+  "playerRole": {
+    "title": "西市署鉴宝学徒",
+    "background": "你初到西市署，自鸣铜盒的真伪却已关系到师父与官署的声誉。你需要分辨奇货、线索与商人的隐瞒。",
+    "openingGoal": "先到鉴宝堂准备灯火，再向胡商追查铜盒的来历。",
+    "suggestedName": "小鉴"
+  },
+  "quests": [
+    {
+      "id": "prepare",
+      "title": "准备照明工具",
+      "description": "到鉴宝堂找到羊角灯，为幽暗区域的调查作准备。",
+      "focusObjectId": "lamp_obj",
+      "completeWhen": {
+        "flags": [
+          "taken_lamp_obj"
+        ]
+      }
+    },
+    {
+      "id": "trace",
+      "title": "追查关键线索",
+      "description": "前往胡商邸店，调查胡商货架，找出故事的突破口。",
+      "focusObjectId": "shelf",
+      "completeWhen": {
+        "flags": [
+          "found_shelf"
+        ]
+      }
+    },
+    {
+      "id": "key",
+      "title": "取得通行的钥匙",
+      "description": "调查署中库房里的库房木箱。若光线不足，先准备照明；检定失败可以再试。",
+      "focusObjectId": "crate",
+      "completeWhen": {
+        "flags": [
+          "opened_crate"
+        ]
+      }
+    },
+    {
+      "id": "unlock",
+      "title": "打开最后的门",
+      "description": "把找到的钥匙用于佛窖石门，进入新的区域。",
+      "focusObjectId": "stone_door",
+      "completeWhen": {
+        "flags": [
+          "unlocked_vault"
+        ]
+      }
+    },
+    {
+      "id": "truth",
+      "title": "面对故事的答案",
+      "description": "进入地下佛窖，调查石函，完成这次旅程。",
+      "focusObjectId": "casket",
+      "completeWhen": {
+        "ending": "truth"
+      }
+    }
+  ],
+  "clues": [
+    {
+      "id": "main_clue",
+      "title": "半枚鱼符",
+      "text": "锦缎堆里压着半枚鱼符，符身刻着『内侍省』字样——这是宫里的东西，怎么会在胡商手里？ 内侍省的鱼符残半。康萨宝见到它，脸色会变。",
+      "source": "胡商货架",
+      "when": {
+        "flags": [
+          "found_shelf"
+        ]
+      }
+    },
+    {
+      "id": "key_clue",
+      "title": "鎏金铜钥",
+      "text": "你挑开封条，箱底绸缎里躺着一把鎏金铜钥，钥柄铸成莲花纹——佛窖石门用的正是莲花锁。",
+      "source": "库房木箱",
+      "when": {
+        "flags": [
+          "opened_crate"
+        ]
+      }
+    },
+    {
+      "id": "door_open",
+      "title": "地下佛窖已开启",
+      "text": "你已打开佛窖石门，可以前往地下佛窖继续调查。",
+      "source": "佛窖石门",
+      "when": {
+        "flags": [
+          "unlocked_vault"
+        ]
+      }
+    },
+    {
+      "id": "hint_kang",
+      "title": "胡商康萨宝的提示",
+      "text": "「铜盒的机关在『声』不在『锁』。子夜鸣响时，盒底会露出鱼符纹的凹槽……哎呀，我说多了。这杯葡萄酒算我请。」",
+      "source": "胡商康萨宝",
+      "when": {
+        "flags": [
+          "hint_kang"
+        ]
+      }
+    },
+    {
+      "id": "hint_lu",
+      "title": "茶博士陆羽生的提示",
+      "text": "「库房那口贞观年的箱子？前夜我送茶路过，听见里头铜铃响——和鉴宝堂那只盒子，一个调门儿！这事儿我只告诉你。」",
+      "source": "茶博士陆羽生",
+      "when": {
+        "flags": [
+          "hint_lu"
+        ]
+      }
+    },
+    {
+      "id": "hint_pei",
+      "title": "师父裴老的提示",
+      "text": "「盒是真的，故事是假的。康萨宝在护着什么人……你顺着库房往下查，查到佛窖，就懂了。记住，鉴宝鉴到最后，鉴的是人心。」",
+      "source": "师父裴老",
+      "when": {
+        "flags": [
+          "hint_pei"
+        ]
+      }
+    }
+  ],
+  "storyEvents": [
+    {
+      "id": "market_bell",
+      "title": "街口更鼓",
+      "text": "更鼓从西市街口传来，夜市的叫卖声短暂一顿。天亮前查清铜盒的约定，变得更紧迫了。",
+      "when": {
+        "minTurn": 3
+      }
+    },
+    {
+      "id": "master_patrol",
+      "title": "师父巡市",
+      "text": "裴老离开鉴宝堂，走到西市街查看动静。街口多了一道熟悉而严厉的身影。",
+      "when": {
+        "minTurn": 6
+      },
+      "moves": [
+        {
+          "npcId": "pei",
+          "roomId": "west_market"
+        }
+      ]
+    },
+    {
+      "id": "merchant_trust",
+      "title": "商人的松口",
+      "text": "康萨宝把周围伙计支开，终于不再只谈价钱。他愿意让你继续追查那件奇货背后的人情。",
+      "when": {
+        "minTurn": 8,
+        "roomId": "hu_shop",
+        "minAffinity": {
+          "npcId": "kang",
+          "value": 4
+        }
+      },
+      "npcLine": {
+        "npcId": "kang",
+        "text": "你若已经看过鱼符，就别只盯着盒子。库房里还有旧物，去那里查。"
+      }
+    }
+  ]
 }

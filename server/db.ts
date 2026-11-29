@@ -1,11 +1,15 @@
 import Database from 'better-sqlite3'
 import { mkdirSync } from 'node:fs'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import path from 'node:path'
 import type { Emotion, GameState, LogEntry, LogKind } from './types'
+import { databasePath, sessionDays } from './config'
 
-mkdirSync(path.resolve('data'), { recursive: true })
-const db = new Database(path.resolve('data/game.db'))
+if (databasePath !== ':memory:') mkdirSync(path.dirname(databasePath), { recursive: true })
+export const db = new Database(databasePath)
 db.pragma('journal_mode = WAL')
+db.pragma('busy_timeout = 5000')
+db.pragma('foreign_keys = ON')
 
 const existingCols = db.prepare('PRAGMA table_info(saves)').all() as { name: string }[]
 const hasSavesTable = existingCols.length > 0
@@ -35,7 +39,12 @@ CREATE TABLE IF NOT EXISTS logs (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS logs_player_world_idx ON logs (player_id, world_id, id);
+CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, recovery_hash TEXT UNIQUE, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS sessions_expiry_idx ON sessions(expires_at);
+CREATE TABLE IF NOT EXISTS requests (player_id TEXT NOT NULL, world_id TEXT NOT NULL, request_id TEXT NOT NULL, response_json TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY(player_id, world_id, request_id));
 `)
+if (!(db.prepare('PRAGMA table_info(saves)').all() as { name: string }[]).some((c) => c.name === 'revision')) db.exec('ALTER TABLE saves ADD COLUMN revision INTEGER NOT NULL DEFAULT 0')
 
 if (needsPlayerMigration) {
   db.exec(`
@@ -106,3 +115,62 @@ export function resetDb(worldId: string, playerId = 'default'): void {
   db.prepare('DELETE FROM logs WHERE player_id = ? AND world_id = ?').run(playerId, worldId)
   db.prepare('DELETE FROM saves WHERE player_id = ? AND world_id = ?').run(playerId, worldId)
 }
+
+export const commitTurn = db.transaction((worldId: string, state: GameState, entries: Omit<LogEntry, 'id' | 'turn'>[], playerId: string): LogEntry[] => {
+  const logs = entries.map((entry) => appendLog(worldId, state.turn, entry.kind, entry.text, entry.npcId, entry.emotion, playerId))
+  saveState(worldId, state, playerId)
+  db.prepare('UPDATE saves SET revision = revision + 1 WHERE player_id = ? AND world_id = ?').run(playerId, worldId)
+  db.prepare('DELETE FROM logs WHERE player_id = ? AND world_id = ? AND id NOT IN (SELECT id FROM logs WHERE player_id = ? AND world_id = ? ORDER BY id DESC LIMIT 2000)').run(playerId, worldId, playerId, worldId)
+  return logs
+})
+
+const hash = (value: string) => createHash('sha256').update(value).digest('hex')
+export const sessionContext = (token: string) => hash(`context:${token}`)
+export function newSession(playerId?: string) {
+  const id = playerId ?? randomUUID()
+  if (!playerId) db.prepare('INSERT INTO players(id, created_at) VALUES(?, ?)').run(id, Date.now())
+  const token = randomBytes(32).toString('base64url')
+  db.prepare('INSERT INTO sessions VALUES(?, ?, ?)').run(hash(token), id, Date.now() + sessionDays * 86400000)
+  return { token, playerId: id }
+}
+export function sessionPlayer(token: string | undefined): string | undefined {
+  if (!token || token.length > 100) return
+  return (db.prepare('SELECT player_id FROM sessions WHERE token_hash = ? AND expires_at > ?').get(hash(token), Date.now()) as { player_id: string } | undefined)?.player_id
+}
+export function revokeSession(token: string) { db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hash(token)) }
+export function recoveryCode(playerId: string): string {
+  const code = `rp_recover_${randomBytes(32).toString('base64url')}`
+  db.prepare('UPDATE players SET recovery_hash = ? WHERE id = ?').run(hash(code), playerId)
+  return code
+}
+export function recoverPlayer(code: string): string | undefined {
+  if (!/^rp_recover_[A-Za-z0-9_-]{43}$/.test(code)) return
+  return (db.prepare('SELECT id FROM players WHERE recovery_hash = ?').get(hash(code)) as { id: string } | undefined)?.id
+}
+export function revision(worldId: string, playerId: string): number {
+  return (db.prepare('SELECT revision FROM saves WHERE player_id = ? AND world_id = ?').get(playerId, worldId) as { revision: number } | undefined)?.revision ?? 0
+}
+export const resetGameSave = db.transaction((worldId: string, playerId: string, state: GameState, entries: Omit<LogEntry, 'id' | 'turn'>[] = []) => {
+  const next = revision(worldId, playerId) + 1
+  resetDb(worldId, playerId)
+  saveState(worldId, state, playerId)
+  db.prepare('UPDATE saves SET revision = ? WHERE player_id = ? AND world_id = ?').run(next, playerId, worldId)
+  for (const entry of entries) appendLog(worldId, state.turn, entry.kind, entry.text, entry.npcId, entry.emotion, playerId)
+})
+export function previousRequest(worldId: string, playerId: string, requestId: string): unknown | undefined {
+  const row = db.prepare('SELECT response_json FROM requests WHERE player_id = ? AND world_id = ? AND request_id = ?').get(playerId, worldId, requestId) as { response_json: string } | undefined
+  return row ? JSON.parse(row.response_json) : undefined
+}
+export function rememberRequest(worldId: string, playerId: string, requestId: string, response: unknown) {
+  db.prepare('INSERT OR IGNORE INTO requests VALUES(?, ?, ?, ?, ?)').run(playerId, worldId, requestId, JSON.stringify(response), Date.now())
+  db.prepare('DELETE FROM requests WHERE player_id = ? AND world_id = ? AND request_id NOT IN (SELECT request_id FROM requests WHERE player_id = ? AND world_id = ? ORDER BY created_at DESC LIMIT 100)').run(playerId, worldId, playerId, worldId)
+}
+export function allSaves(playerId: string) {
+  return db.prepare('SELECT world_id, state_json, updated_at, revision FROM saves WHERE player_id = ?').all(playerId)
+}
+export const deletePlayer = db.transaction((playerId: string) => {
+  db.prepare('DELETE FROM logs WHERE player_id = ?').run(playerId)
+  db.prepare('DELETE FROM saves WHERE player_id = ?').run(playerId)
+  db.prepare('DELETE FROM requests WHERE player_id = ?').run(playerId)
+  db.prepare('DELETE FROM players WHERE id = ?').run(playerId)
+})

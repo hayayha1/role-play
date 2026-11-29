@@ -21,6 +21,8 @@ export interface WorldTheme {
 }
 
 export interface WorldVisual {
+  /** World picker artwork; also used by dialogue avatars. */
+  cover?: string
   background?: string
   artStyle: string
   portraitStyle: string
@@ -106,12 +108,59 @@ export interface SceneDialogue {
   }
 }
 
+export interface ProgressCondition {
+  flags?: string[]
+  items?: string[]
+  minTurn?: number
+  minElapsedMinutes?: number
+  roomId?: string
+  minAffinity?: { npcId: string; value: number }
+  ending?: string
+}
+
+export interface QuestDef {
+  id: string
+  title: string
+  description: string
+  completeWhen: ProgressCondition
+  focusObjectId?: string
+}
+
+export interface ClueDef {
+  id: string
+  title: string
+  text: string
+  source: string
+  when: ProgressCondition
+}
+
+export interface StoryEventDef {
+  id: string
+  title: string
+  text: string
+  when: ProgressCondition
+  moves?: { npcId: string; roomId: string }[]
+  npcLine?: { npcId: string; text: string }
+}
+
+export interface WorldClockDef {
+  startMinutes: number
+  minutesPerTurn: number
+  phases: { fromMinute: number; label: string }[]
+  deadlineMinutes?: number
+}
+
 export interface World {
+  playerRole?: { title: string; background: string; openingGoal: string; suggestedName: string }
   id: string
   title: string
   tags: string[]
   intro: string
   sceneDialogues?: SceneDialogue[]
+  quests?: QuestDef[]
+  clues?: ClueDef[]
+  storyEvents?: StoryEventDef[]
+  clock?: WorldClockDef
   stats: { hp: StatDef; san: StatDef }
   badEnding: string
   theme: WorldTheme
@@ -140,6 +189,9 @@ export interface NpcState {
 }
 
 export interface GameState {
+  playerProfile?: { name: string; avatar: string }
+  worldTime?: { elapsedMinutes: number }
+  storyMemory?: string[]
   turn: number
   hp: number
   san: number
@@ -202,6 +254,8 @@ export interface EngineResult {
 }
 
 export interface AiOutput {
+  aiStatus?: AiStatus
+  memory?: string
   narration: string
   npc_reply: string
   npc_emotion: Emotion
@@ -214,9 +268,17 @@ export interface AiOutput {
 }
 
 export interface TurnResponse {
+  world?: World
+  revision: number
+  aiStatus?: AiStatus
   state: GameState
   logs: LogEntry[]
   suggestedReplies?: string[]
+}
+
+export interface AiStatus {
+  mode: 'ai' | 'offline' | 'unavailable'
+  message: string
 }
 
 export interface LlmConfigStatus {
@@ -235,6 +297,7 @@ export interface TtsConfigStatus {
 }
 
 export interface StateResponse {
+  revision: number
   world: World
   state: GameState
   logs: LogEntry[]
@@ -252,7 +315,8 @@ export function initialState(world: World): GameState {
     roomId: world.rooms[0].id,
     inventory: [],
     revealed: [world.rooms[0].id],
-    flags: {},
+    flags: { ['visited_' + world.rooms[0].id]: true },
+    ...(world.clock ? { worldTime: { elapsedMinutes: 0 } } : {}),
     npcs,
     ending: null,
   }

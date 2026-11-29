@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { RotateCcw, Sparkles, X } from 'lucide-react'
-import type { Action, GameState, LogEntry, TtsConfigStatus, World } from '../../../server/types'
+import type { Action, AiStatus, GameState, LogEntry, TtsConfigStatus, World } from '../../../server/types'
 import { fetchNpcSpeechAudio, fetchTtsConfig } from '../../api'
 import { generateDialogueChoices, type RecommendedChoice } from '../../services/roleplayApi'
 import { selectSceneDialogue } from '../../services/sceneDialogue'
@@ -11,8 +11,10 @@ import CurvedSidebar, { type SidebarTab } from './CurvedSidebar'
 import GameHeader from './GameHeader'
 import CharacterScene from './CharacterScene'
 import ChatPanel from './ChatPanel'
+import AdventurePanel, { type AdventureTab } from './AdventurePanel'
 
 interface Props {
+  aiStatus?: AiStatus
   world: World
   state: GameState
   logs: LogEntry[]
@@ -21,6 +23,7 @@ interface Props {
   error: string | null
   onClearError: () => void
   onAction: (action: Action) => Promise<void>
+  onRetryMessage: (id: number) => void
   onReset: () => void
   onBackToWorlds: () => void
 }
@@ -41,6 +44,7 @@ const SPARKLES = [
 ]
 
 export default function AppLayout({
+  aiStatus,
   world,
   state,
   logs,
@@ -49,10 +53,18 @@ export default function AppLayout({
   error,
   onClearError,
   onAction,
+  onRetryMessage,
   onReset,
   onBackToWorlds,
 }: Props) {
   const [activeTab, setActiveTab] = useState<SidebarTab>('chat')
+  const [adventureTab, setAdventureTab] = useState<AdventureTab | null>(null)
+  const [dismissedEnding, setDismissedEnding] = useState<string | null>(null)
+  useEffect(() => { if (!state.ending) setDismissedEnding(null) }, [state.ending])
+  function openAdventure(tab: AdventureTab) {
+    setAdventureTab(tab)
+    setActiveTab(tab === 'map' || tab === 'inventory' ? 'explore' : 'journal')
+  }
   const [muted, setMuted] = useState(isMuted)
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null)
 
@@ -120,7 +132,7 @@ export default function AppLayout({
   const activeNpc = world.npcs.find((n) => state.npcs[n.id]?.roomId === state.roomId) ?? world.npcs[0]
   const npcState = activeNpc ? state.npcs[activeNpc.id] : undefined
   const bgUrl = world.visual?.background || '/backgrounds/teahouse.png'
-  const portraitUrl = world.id === 'xingye' || activeNpc?.id === 'xingye' ? '/characters/xingye.jpg' : undefined
+  const portraitUrl = world.visual?.cover || world.visual?.background
 
   const choices = useMemo(
     () => generateDialogueChoices(world, state, logs, aiSuggestions),
@@ -177,6 +189,10 @@ export default function AppLayout({
   }
 
   function handleSidebarTab(tab: SidebarTab) {
+    if (tab === 'explore' || tab === 'journal') {
+      openAdventure(tab === 'explore' ? 'map' : 'quests')
+      return
+    }
     if (tab === 'home') {
       onBackToWorlds()
       return
@@ -229,7 +245,7 @@ export default function AppLayout({
           <GameHeader
             world={world}
             locationName={here?.name ?? '主厅'}
-            turn={state.turn}
+            chapterLabel={sceneDialogue.title}
             onBackToWorlds={onBackToWorlds}
           />
 
@@ -253,6 +269,10 @@ export default function AppLayout({
         </div>
 
         <ChatPanel
+          onOpenAdventure={openAdventure}
+          onRetryMessage={onRetryMessage}
+          aiStatus={aiStatus}
+          onOpenSettings={() => setActiveTab('settings')}
           world={world}
           state={state}
           logs={logs}
@@ -269,6 +289,8 @@ export default function AppLayout({
           onSendText={handleSendText}
         />
       </main>
+
+      {adventureTab && <AdventurePanel world={world} state={state} initialTab={adventureTab} disabled={busy} onAction={onAction} onClose={() => { setAdventureTab(null); setActiveTab('chat') }} />}
 
       {/* Settings / Help Modal */}
       {(activeTab === 'settings' || activeTab === 'help') && (
@@ -325,8 +347,8 @@ export default function AppLayout({
               {activeTab === 'help' && (
                 <ul className="space-y-2.5 text-xs leading-relaxed text-white/85">
                   <li>• 在右侧输入框直接输入文字，或点击 3 个推荐剧情选项与角色互动。</li>
-                  <li>• 每位玩家拥有独立的本地存档识别码与独立的浏览器 API Key 配置，互不干扰。</li>
-                  <li>• 可在「设置」中复制专属存档码，换设备或 20 天后重新打开均可无缝恢复进度。</li>
+                  <li>• 每位玩家使用独立会话与服务器存档，模型和语音密钥由本人配置。</li>
+                  <li>• 在「设置 → 我的存档」生成并保存私密恢复码，可在其他设备找回进度。请勿分享恢复码。</li>
                 </ul>
               )}
             </div>
@@ -335,7 +357,7 @@ export default function AppLayout({
       )}
 
       {/* Ending Modal */}
-      {ending && (
+      {ending && dismissedEnding !== state.ending && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6 backdrop-blur-md">
           <div className="vn-glass-panel w-full max-w-md rounded-3xl p-7 text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-[#FDE68A]">
@@ -352,6 +374,7 @@ export default function AppLayout({
               <RotateCcw className="h-4 w-4" />
               重新体验
             </button>
+            <button type="button" onClick={() => setDismissedEnding(state.ending)} className="mt-4 block w-full text-xs text-white/65 underline">查看旅程记录</button>
           </div>
         </div>
       )}

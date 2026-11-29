@@ -10,7 +10,7 @@ interface Props {
 }
 
 export default function WorldDetailPanel({ world, state, busy, onEnterGame, onResetAndEnter }: Props) {
-  const bgUrl = world.visual?.background || '/manor-bg.jpg'
+  const bgUrl = world.visual?.cover || world.visual?.background || '/manor-bg.jpg'
 
   return (
     <section className="hidden h-[81vh] flex-col overflow-hidden rounded-[22px] border border-white/15 bg-[#121216]/80 shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur-2xl lg:flex">
@@ -61,7 +61,7 @@ export default function WorldDetailPanel({ world, state, busy, onEnterGame, onRe
           </div>
           <div className="flex items-center gap-2 text-xs text-white/85">
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#fde68a]" />
-            <span>自由行动、物品拖拽与 AI 实时推演</span>
+              <span>自由行动、物品使用与 AI 实时推演</span>
           </div>
         </div>
 

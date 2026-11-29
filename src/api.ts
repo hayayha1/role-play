@@ -1,6 +1,5 @@
 import type { Action, LlmConfigStatus, StateResponse, TtsConfigStatus, TurnResponse, WorldMeta } from '../server/types'
 
-const PLAYER_ID_KEY = 'roleplay_player_id'
 const LLM_CONFIG_KEY = 'roleplay_llm_config'
 
 export interface LocalLlmConfig {
@@ -9,22 +8,35 @@ export interface LocalLlmConfig {
   model: string
 }
 
-export function getPlayerId(): string {
-  if (typeof window === 'undefined') return 'default'
-  let id = window.localStorage.getItem(PLAYER_ID_KEY)?.trim() ?? ''
-  if (!/^[a-zA-Z0-9_-]{1,64}$/.test(id)) {
-    id = `rp_${Math.random().toString(36).slice(2, 10)}`
-    window.localStorage.setItem(PLAYER_ID_KEY, id)
-  }
-  return id
+let sessionReady: Promise<void> | undefined
+let context = ''
+const revisions = new Map<string, number>()
+export function ensureSession(): Promise<void> {
+  return sessionReady ??= fetch('/api/session', { method: 'POST', credentials: 'same-origin', headers: { 'X-Roleplay-Client': '1' } }).then(async (res) => {
+    if (!res.ok) throw new Error('无法建立游戏会话，请刷新重试。')
+    context = (await res.json()).context || ''
+  }).catch((error) => { sessionReady = undefined; throw error })
 }
-
-export function setPlayerId(nextId: string): string {
-  const cleaned = nextId.trim()
-  if (/^[a-zA-Z0-9_-]{1,64}$/.test(cleaned) && typeof window !== 'undefined') {
-    window.localStorage.setItem(PLAYER_ID_KEY, cleaned)
-  }
-  return getPlayerId()
+export function generateRecoveryCode(): Promise<{ code: string }> {
+  return request('/api/session/recovery', { method: 'POST' })
+}
+export async function restoreSession(code: string): Promise<void> {
+  await request('/api/session/recover', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) })
+  revisions.clear()
+}
+export function listSaves(): Promise<{ saves: { worldId: string; updatedAt: string; revision: number }[] }> {
+  return request('/api/saves')
+}
+export function deleteMyAccount(): Promise<{ ok: boolean }> {
+  return request('/api/account', { method: 'DELETE' })
+}
+export async function logoutMyDevice(): Promise<void> {
+  await request('/api/session/logout', { method: 'POST' })
+  clearPersonalKeys()
+}
+export function clearPersonalKeys(): void {
+  localStorage.removeItem(LLM_CONFIG_KEY)
+  sessionStorage.removeItem('roleplay_tts')
 }
 
 export function getLocalLlmConfig(): LocalLlmConfig {
@@ -49,16 +61,20 @@ export function setLocalLlmConfig(cfg: Partial<LocalLlmConfig>): LocalLlmConfig 
   const merged: LocalLlmConfig = { ...getLocalLlmConfig(), ...cfg }
   if (typeof window !== 'undefined') {
     window.localStorage.setItem(LLM_CONFIG_KEY, JSON.stringify(merged))
+    window.dispatchEvent(new Event('roleplay-config-changed'))
   }
   return merged
 }
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers)
-  headers.set('X-Player-Id', getPlayerId())
-  const res = await fetch(url, { ...init, headers })
+  await ensureSession()
+  headers.set('X-Roleplay-Client', '1')
+  headers.set('X-Roleplay-Session', context)
+  const res = await fetch(url, { ...init, headers, credentials: 'same-origin' })
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: string } | null
+    if (res.status === 401) sessionReady = undefined
     throw new Error(body?.error ?? `请求失败（${res.status}）`)
   }
   return res.json() as Promise<T>
@@ -68,11 +84,27 @@ export function fetchWorlds(): Promise<WorldMeta[]> {
   return request<WorldMeta[]>('/api/worlds')
 }
 
-export function fetchState(worldId: string): Promise<StateResponse> {
-  return request<StateResponse>(`/api/state?world=${encodeURIComponent(worldId)}`)
+export async function fetchState(worldId: string): Promise<StateResponse> {
+  const value = await request<StateResponse>(`/api/state?world=${encodeURIComponent(worldId)}`)
+  revisions.set(worldId, value.revision)
+  return value
 }
 
-export function sendAction(worldId: string, action: Action): Promise<TurnResponse> {
+export async function savePlayerProfile(worldId: string, profile: { name: string; avatar: string }): Promise<StateResponse> {
+  const value = await request<StateResponse>('/api/profile', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ worldId, ...profile, expectedRevision: revisions.get(worldId) }),
+  })
+  revisions.set(worldId, value.revision)
+  return value
+}
+
+export interface ActionRequest {
+  requestId: string
+  expectedRevision: number
+}
+
+export async function sendAction(worldId: string, action: Action, requestInfo?: ActionRequest): Promise<TurnResponse> {
   const cfg = getLocalLlmConfig()
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   if (cfg.apiKey.trim()) {
@@ -80,44 +112,65 @@ export function sendAction(worldId: string, action: Action): Promise<TurnRespons
     if (cfg.baseUrl.trim()) headers['X-LLM-Base-URL'] = cfg.baseUrl.trim()
     if (cfg.model.trim()) headers['X-LLM-Model'] = cfg.model.trim()
   }
-  return request<TurnResponse>('/api/action', {
+  const value = await request<TurnResponse>('/api/action', {
     method: 'POST',
-    headers,
-    body: JSON.stringify({ worldId, action }),
+    headers: { ...headers, 'Idempotency-Key': requestInfo?.requestId ?? crypto.randomUUID() },
+    body: JSON.stringify({ worldId, action, expectedRevision: requestInfo?.expectedRevision ?? revisions.get(worldId) }),
   })
+  revisions.set(worldId, value.revision)
+  return value
 }
 
-export function resetGame(worldId: string): Promise<StateResponse> {
-  return request<StateResponse>('/api/reset', {
+export async function resetGame(worldId: string): Promise<StateResponse> {
+  const value = await request<StateResponse>('/api/reset', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ worldId }),
+    body: JSON.stringify({ worldId, expectedRevision: revisions.get(worldId) }),
   })
+  revisions.set(worldId, value.revision)
+  return value
 }
 
 export function fetchServerLlmStatus(): Promise<LlmConfigStatus> {
   return request<LlmConfigStatus>('/api/config')
 }
 
-export function fetchTtsConfig(): Promise<TtsConfigStatus> {
-  return request<TtsConfigStatus>('/api/tts/config')
+export async function testLlmConfig(cfg: LocalLlmConfig): Promise<{ ok: boolean; message: string }> {
+  const headers: Record<string, string> = {}
+  if (cfg.apiKey.trim()) {
+    headers['X-LLM-Key'] = cfg.apiKey.trim()
+    headers['X-LLM-Base-URL'] = cfg.baseUrl.trim()
+    headers['X-LLM-Model'] = cfg.model.trim()
+  }
+  await ensureSession()
+  headers['X-Roleplay-Client'] = '1'
+  headers['X-Roleplay-Session'] = context
+  const res = await fetch('/api/config/test', { method: 'POST', headers, credentials: 'same-origin' })
+  return res.json()
 }
 
-export function saveTtsConfig(config: {
-  apiKey?: string
-  defaultVoiceId?: string
-  autoPlayNpc?: boolean
-  npcVoices?: Record<string, string>
-}): Promise<TtsConfigStatus> {
-  return request<TtsConfigStatus>('/api/tts/config', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(config),
-  })
+interface LocalTtsConfig { apiKey: string; defaultVoiceId: string; autoPlayNpc: boolean; npcVoices: Record<string, string> }
+function getLocalTtsConfig(): LocalTtsConfig {
+  try { return { apiKey: '', defaultVoiceId: 'voc_u3nxkd5578wc', autoPlayNpc: false, npcVoices: {}, ...JSON.parse(sessionStorage.getItem('roleplay_tts') || '{}') } }
+  catch { return { apiKey: '', defaultVoiceId: 'voc_u3nxkd5578wc', autoPlayNpc: false, npcVoices: {} } }
 }
-
+function ttsHeaders() {
+  const cfg = getLocalTtsConfig()
+  return { 'X-TTS-Key': cfg.apiKey, 'X-TTS-Voice': cfg.defaultVoiceId, 'X-Roleplay-Client': '1', 'X-Roleplay-Session': context }
+}
+export async function fetchTtsConfig(): Promise<TtsConfigStatus> {
+  const cfg = getLocalTtsConfig()
+  const status = await request<TtsConfigStatus>('/api/tts/config', { headers: ttsHeaders() })
+  return { ...status, autoPlayNpc: cfg.autoPlayNpc, npcVoices: cfg.npcVoices, defaultVoiceId: cfg.defaultVoiceId }
+}
+export async function saveTtsConfig(config: Partial<LocalTtsConfig>): Promise<TtsConfigStatus> {
+  const merged = { ...getLocalTtsConfig(), ...config }
+  if (config.apiKey === undefined) merged.apiKey = getLocalTtsConfig().apiKey
+  sessionStorage.setItem('roleplay_tts', JSON.stringify(merged))
+  return fetchTtsConfig()
+}
 export function fetchBreezeVoices(): Promise<{ voices: Array<{ voice_id: string; name: string }> }> {
-  return request<{ voices: Array<{ voice_id: string; name: string }> }>('/api/tts/voices')
+  return request('/api/tts/voices', { headers: ttsHeaders() })
 }
 
 export async function fetchNpcSpeechAudio(params: {
@@ -125,10 +178,13 @@ export async function fetchNpcSpeechAudio(params: {
   npcId?: string
   voiceId?: string
 }): Promise<Blob> {
+  await ensureSession()
+  const cfg = getLocalTtsConfig()
   const res = await fetch('/api/tts/speak', {
+    credentials: 'same-origin',
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(params),
+    headers: { 'Content-Type': 'application/json', ...ttsHeaders() },
+    body: JSON.stringify({ ...params, voiceId: params.voiceId || (params.npcId && cfg.npcVoices[params.npcId]) || cfg.defaultVoiceId }),
   })
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: string } | null

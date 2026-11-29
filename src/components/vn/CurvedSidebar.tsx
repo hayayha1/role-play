@@ -1,7 +1,7 @@
-import { HelpCircle, Home, MessageCircleHeart, Settings, Sparkles } from 'lucide-react'
+import { HelpCircle, Home, Map, BookOpen, MessageCircleHeart, Settings, Sparkles } from 'lucide-react'
 import MascotWidget from './MascotWidget'
 
-export type SidebarTab = 'home' | 'chat' | 'settings' | 'help'
+export type SidebarTab = 'home' | 'chat' | 'explore' | 'journal' | 'settings' | 'help'
 
 interface Props {
   activeTab: SidebarTab
@@ -11,6 +11,8 @@ interface Props {
 const NAV_ITEMS: { id: SidebarTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'home', label: '首页', icon: Home },
   { id: 'chat', label: '与她对话', icon: MessageCircleHeart },
+  { id: 'explore', label: '世界探索', icon: Map },
+  { id: 'journal', label: '任务与线索', icon: BookOpen },
   { id: 'settings', label: '设置', icon: Settings },
   { id: 'help', label: '帮助', icon: HelpCircle },
 ]

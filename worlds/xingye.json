@@ -1,7 +1,11 @@
 {
   "id": "xingye",
   "title": "金箔屏风・烛影茶室",
-  "tags": ["单女主", "深度羁绊", "古风茶室"],
+  "tags": [
+    "单女主",
+    "深度羁绊",
+    "古风茶室"
+  ],
   "intro": "雨夜推开老巷深处的朱漆木门，金箔屏风后烛火摇曳，茶香与沉香交织。茶室主人「星烨」正坐在灯影里等你——她说，这盏茶只能续三次，三巡过后，你必须决定是留下，还是带走那段被封存的记忆。",
   "sceneDialogues": [
     {
@@ -78,6 +82,7 @@
     "bg": "radial-gradient(ellipse at center, #252B59 0%, #171D43 75%)"
   },
   "visual": {
+    "cover": "/covers/teahouse.png",
     "background": "/backgrounds/teahouse.png",
     "artStyle": "金箔屏风、摇曳烛影与梦幻紫罗兰暮光交织的东方幻想茶室",
     "portraitStyle": "星烨立绘与半透明紫调玻璃拟态对话界面"
@@ -98,7 +103,10 @@
       "name": "烛影茶室",
       "x": 120,
       "y": 190,
-      "adjacent": ["screen_hall", "incense_nook"],
+      "adjacent": [
+        "screen_hall",
+        "incense_nook"
+      ],
       "description": "金箔屏风折射着温暖的烛光，青瓷茶具在黑漆茶案上泛着微光。星烨正坐在主位上，目光平静地望着你。"
     },
     {
@@ -106,7 +114,10 @@
       "name": "金箔屏风廊",
       "x": 290,
       "y": 100,
-      "adjacent": ["teahouse", "moon_pavilion"],
+      "adjacent": [
+        "teahouse",
+        "moon_pavilion"
+      ],
       "description": "六扇金箔山水屏风将走廊隔出幽深光影，屏风背面似乎隐约刻着极细的星图纹路。"
     },
     {
@@ -114,7 +125,10 @@
       "name": "焚香雅座",
       "x": 290,
       "y": 270,
-      "adjacent": ["teahouse", "archive_room"],
+      "adjacent": [
+        "teahouse",
+        "archive_room"
+      ],
       "dark": true,
       "lightItem": "candle_lantern",
       "description": "垂落着紫纱幔帐的角落，博山炉里青烟袅袅，角落暗柜上落着一把精致的铜锁。"
@@ -124,7 +138,9 @@
       "name": "观月竹轩",
       "x": 470,
       "y": 90,
-      "adjacent": ["screen_hall"],
+      "adjacent": [
+        "screen_hall"
+      ],
       "description": "推开雕花木窗便是漫天星月与细雨竹林，栏杆边放着一盏随时可以提走的琉璃烛灯。"
     },
     {
@@ -132,7 +148,9 @@
       "name": "古卷密阁",
       "x": 600,
       "y": 250,
-      "adjacent": ["incense_nook"],
+      "adjacent": [
+        "incense_nook"
+      ],
       "locked": true,
       "description": "金箔屏风之后的隐秘书阁，案头摆着一卷尚未写完的契约与星烨珍藏的记忆茶罐。"
     }
@@ -173,7 +191,11 @@
       "requiresItem": "candle_lantern",
       "darkText": "纱幔之后太过幽暗，你只能摸到冰凉的木纹，需要一盏灯火。",
       "inspectText": "烛光照亮了柜门上的机关锁孔，似乎与茶道器具相合。",
-      "check": { "label": "灵巧", "dc": 11, "mod": 2 },
+      "check": {
+        "label": "灵巧",
+        "dc": 11,
+        "mod": 2
+      },
       "successItem": "star_key",
       "successText": "你拨动暗扣，暗柜轻响一声弹开，里面躺着一枚刻着『烨』字的星纹铜钥。",
       "failText": "暗扣微微一紧，指尖被微弱的灵力轻弹了一下。",
@@ -242,5 +264,179 @@
       "title": "茶凉人散",
       "text": "三盏茶尽，烛火熄灭在黎明前的薄雾里。你独自推门走入雨夜，只记得金箔屏风后似乎曾有一双温柔的眼眸。"
     }
-  }
+  },
+  "clock": {
+    "startMinutes": 1260,
+    "minutesPerTurn": 2,
+    "phases": [
+      {
+        "fromMinute": 0,
+        "label": "第一巡 · 雨夜初访"
+      },
+      {
+        "fromMinute": 12,
+        "label": "第二巡 · 茶香渐深"
+      },
+      {
+        "fromMinute": 24,
+        "label": "第三巡 · 往事将明"
+      }
+    ]
+  },
+  "playerRole": {
+    "title": "雨夜归来的旅人",
+    "background": "你沿老巷推开茶室木门，对这里隐约有种熟悉感，却还不明白星烨为何一直等你。你的过去需要靠这场相逢慢慢找回。",
+    "openingGoal": "带上灯火，调查金箔屏风，寻找被封存的记忆。",
+    "suggestedName": "旅人"
+  },
+  "quests": [
+    {
+      "id": "prepare",
+      "title": "准备照明工具",
+      "description": "到观月竹轩找到琉璃烛灯，为幽暗区域的调查作准备。",
+      "focusObjectId": "candle_lantern_obj",
+      "completeWhen": {
+        "flags": [
+          "taken_candle_lantern_obj"
+        ]
+      }
+    },
+    {
+      "id": "trace",
+      "title": "追查关键线索",
+      "description": "前往金箔屏风廊，调查金箔星图屏风，找出故事的突破口。",
+      "focusObjectId": "gold_screen",
+      "completeWhen": {
+        "flags": [
+          "found_gold_screen"
+        ]
+      }
+    },
+    {
+      "id": "key",
+      "title": "取得通行的钥匙",
+      "description": "调查焚香雅座里的紫檀暗柜。若光线不足，先准备照明；检定失败可以再试。",
+      "focusObjectId": "incense_chest",
+      "completeWhen": {
+        "flags": [
+          "opened_incense_chest"
+        ]
+      }
+    },
+    {
+      "id": "unlock",
+      "title": "打开最后的门",
+      "description": "把找到的钥匙用于屏风暗门，进入新的区域。",
+      "focusObjectId": "secret_door",
+      "completeWhen": {
+        "flags": [
+          "unlocked_archive_room"
+        ]
+      }
+    },
+    {
+      "id": "truth",
+      "title": "面对故事的答案",
+      "description": "进入古卷密阁，调查未完的契约卷轴，完成这次旅程。",
+      "focusObjectId": "memory_scroll",
+      "completeWhen": {
+        "ending": "stay_with_xingye"
+      }
+    }
+  ],
+  "clues": [
+    {
+      "id": "main_clue",
+      "title": "羊脂玉茶匙",
+      "text": "你在金箔山水的云雾夹缝中，摸到了一枚冰凉的玉质茶匙。 温润微凉的玉质茶匙，或许是星烨遗失的贴身之物。",
+      "source": "金箔星图屏风",
+      "when": {
+        "flags": [
+          "found_gold_screen"
+        ]
+      }
+    },
+    {
+      "id": "key_clue",
+      "title": "星纹铜钥",
+      "text": "你拨动暗扣，暗柜轻响一声弹开，里面躺着一枚刻着『烨』字的星纹铜钥。",
+      "source": "紫檀暗柜",
+      "when": {
+        "flags": [
+          "opened_incense_chest"
+        ]
+      }
+    },
+    {
+      "id": "door_open",
+      "title": "古卷密阁已开启",
+      "text": "你已打开屏风暗门，可以前往古卷密阁继续调查。",
+      "source": "屏风暗门",
+      "when": {
+        "flags": [
+          "unlocked_archive_room"
+        ]
+      }
+    },
+    {
+      "id": "hint_xingye",
+      "title": "星烨的提示",
+      "text": "星烨轻声提示你：屏风背后的星图里藏着一枚玉匙，而观月竹轩的琉璃灯能照见焚香雅座的秘密。",
+      "source": "星烨",
+      "when": {
+        "flags": [
+          "hint_xingye"
+        ]
+      }
+    }
+  ],
+  "storyEvents": [
+    {
+      "id": "screen_rustle",
+      "title": "屏风轻响",
+      "text": "雨声中忽然夹进一声轻响，金箔屏风廊的光影晃了一下。茶案上的水纹久久未平。",
+      "when": {
+        "minTurn": 3
+      }
+    },
+    {
+      "id": "second_tea",
+      "title": "第二巡茶",
+      "text": "星烨重新温过茶盏，将视线投向屏风廊。她没有再催你饮茶，像是在等你主动走过去。",
+      "when": {
+        "minTurn": 6,
+        "roomId": "teahouse"
+      },
+      "npcLine": {
+        "npcId": "xingye",
+        "text": "第二巡了。若想知道这里的故事，去看看屏风背面的星图吧。"
+      }
+    },
+    {
+      "id": "hall_wait",
+      "title": "廊下相候",
+      "text": "星烨放下茶壶，起身走向金箔屏风廊。她停在廊下，给你留着一盏未冷的茶。",
+      "when": {
+        "minTurn": 9,
+        "roomId": "teahouse",
+        "flags": [
+          "event_second_tea"
+        ],
+        "minAffinity": {
+          "npcId": "xingye",
+          "value": 3
+        }
+      },
+      "moves": [
+        {
+          "npcId": "xingye",
+          "roomId": "screen_hall"
+        }
+      ],
+      "npcLine": {
+        "npcId": "xingye",
+        "text": "我去屏风廊等你。愿意的话，就带着你的问题跟过来。"
+      }
+    }
+  ]
 }

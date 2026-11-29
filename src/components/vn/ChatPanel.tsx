@@ -1,12 +1,19 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Sparkles } from 'lucide-react'
-import type { GameState, LogEntry, World } from '../../../server/types'
+import type { AiStatus, GameState, LogEntry, World } from '../../../server/types'
+import { fetchServerLlmStatus, getLocalLlmConfig } from '../../api'
+import StoryControls from './StoryControls'
 import type { RecommendedChoice } from '../../services/roleplayApi'
 import ChatMessage from './ChatMessage'
 import DialogueChoices from './DialogueChoices'
 import ChatInput from './ChatInput'
+import type { AdventureTab } from './AdventurePanel'
 
 interface Props {
+  onOpenAdventure: (tab: AdventureTab) => void
+  aiStatus?: AiStatus
+  onOpenSettings: () => void
+  onRetryMessage: (id: number) => void
   world: World
   state: GameState
   logs: LogEntry[]
@@ -24,6 +31,10 @@ interface Props {
 }
 
 export default function ChatPanel({
+  onOpenAdventure,
+  aiStatus,
+  onOpenSettings,
+  onRetryMessage,
   world,
   state,
   logs,
@@ -40,6 +51,15 @@ export default function ChatPanel({
   onSendText,
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const [configured, setConfigured] = useState(Boolean(getLocalLlmConfig().apiKey.trim()))
+  useEffect(() => {
+    const refresh = () => {
+      fetchServerLlmStatus().then((status) => setConfigured(status.configured || Boolean(getLocalLlmConfig().apiKey.trim()))).catch(() => setConfigured(false))
+    }
+    refresh()
+    window.addEventListener('roleplay-config-changed', refresh)
+    return () => window.removeEventListener('roleplay-config-changed', refresh)
+  }, [])
 
   useEffect(() => {
     const el = scrollRef.current
@@ -48,6 +68,10 @@ export default function ChatPanel({
 
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-3">
+      <button type="button" onClick={onOpenSettings} className="shrink-0 rounded-xl border border-white/15 bg-black/45 px-4 py-2 text-left text-[11px] text-white/75" aria-label="配置 AI 剧情">
+        {aiStatus?.message ?? (configured ? 'AI 已配置 · 点击可测试连接' : '离线剧情模式 · 配置 AI 后开启自由对话')}
+      </button>
+      <StoryControls world={world} state={state} onOpen={onOpenAdventure} />
       {/* Main Glass Dialogue Panel (expands to fill full height) */}
       <div className="vn-glass-panel flex min-h-0 flex-1 flex-col overflow-hidden rounded-[20px]">
         {/* Scrollable Chat History */}
@@ -56,12 +80,15 @@ export default function ChatPanel({
             <ChatMessage
               key={log.id}
               world={world}
+              playerProfile={state.playerProfile}
               log={log}
               displayText={log.id === typingLogId ? typedText : undefined}
               portraitUrl={portraitUrl}
               isPlayingVoice={log.id === playingLogId}
               isLoadingVoice={log.id === loadingVoiceLogId}
               onToggleVoice={onToggleVoice}
+              onRetryMessage={onRetryMessage}
+              retryDisabled={busy}
             />
           ))}
 

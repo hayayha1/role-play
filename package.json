@@ -4,11 +4,14 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "test": "tsx verify-chat.ts && tsx verify-world-progress.ts && tsx verify-gameplay.ts && tsx verify-online.ts && node verify-scene-dialogues.mjs",
     "dev": "concurrently -k -n server,client \"npm:dev:server\" \"npm:dev:client\"",
     "dev:server": "tsx server/index.ts",
     "dev:client": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/build-server.mjs",
     "start": "tsx server/index.ts",
+    "start:prod": "node server-dist/server/index.js",
+    "backup": "node server-dist/scripts/backup.js",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -29,6 +32,7 @@
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.4.0",
     "concurrently": "^9.1.0",
+    "esbuild": "^0.28.2",
     "tailwindcss": "^4.1.0",
     "tsx": "^4.19.0",
     "typescript": "^5.8.0",

@@ -1,12 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Compass } from 'lucide-react'
-import type { Action, StateResponse, WorldMeta } from '../server/types'
+import type { Action, AiStatus, StateResponse, WorldMeta } from '../server/types'
 import { roleplayApi } from './services/roleplayApi'
 import { play, type SfxName } from './sound'
 import WorldSelectScreen from './components/WorldSelectScreen'
 import AppLayout from './components/vn/AppLayout'
+import { actionLabel } from '../server/gameplay'
+import { reconcilePlayerMessage, type ChatEntry } from './services/chatMessages'
+import CharacterSetupScreen from './components/CharacterSetupScreen'
+import { savePlayerProfile } from './api'
 
-type Screen = 'world' | 'game'
+type Screen = 'world' | 'character' | 'game'
 
 const ACTION_SFX: Record<Action['type'], SfxName> = {
   MOVE: 'move',
@@ -24,6 +28,11 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [screen, setScreen] = useState<Screen>('world')
   const [aiSuggestions, setAiSuggestions] = useState<string[] | undefined>(undefined)
+  const [aiStatus, setAiStatus] = useState<AiStatus | undefined>()
+  const inFlightRef = useRef(false)
+  const localMessageId = useRef(0)
+  const activeWorldRef = useRef(activeWorldId)
+  activeWorldRef.current = activeWorldId
 
   useEffect(() => {
     roleplayApi
@@ -42,6 +51,7 @@ export default function App() {
   const selectWorld = useCallback(async (worldId: string) => {
     setActiveWorldId(worldId)
     setAiSuggestions(undefined)
+    setAiStatus(undefined)
     setError(null)
     try {
       const res = await roleplayApi.loadSession(worldId)
@@ -52,23 +62,46 @@ export default function App() {
   }, [])
 
   const dispatch = useCallback(
-    async (action: Action) => {
-      if (busy || !activeWorldId || !data) return
+    async (action: Action, retry?: ChatEntry) => {
+      if (inFlightRef.current || busy || !activeWorldId || !data || data.world.id !== activeWorldId) return
+      inFlightRef.current = true
+      const worldId = activeWorldId
+      const message: ChatEntry = {
+        id: retry?.id ?? --localMessageId.current,
+        turn: data.state.turn + 1,
+        kind: 'player',
+        text: retry?.text ?? `你：${actionLabel(data.world, action)}`,
+        deliveryState: 'sending',
+        action,
+        requestId: retry?.requestId ?? crypto.randomUUID(),
+        expectedRevision: retry?.expectedRevision ?? data.revision,
+      }
       setBusy(true)
       setError(null)
+      setData((prev) => prev?.world.id === worldId ? {
+        ...prev,
+        logs: retry ? prev.logs.map((log) => log.id === message.id ? message : log) : [...prev.logs, message],
+      } : prev)
       play(ACTION_SFX[action.type])
       try {
-        const res = await roleplayApi.submitAction(activeWorldId, action)
+        const res = await roleplayApi.submitAction(worldId, action, { requestId: message.requestId!, expectedRevision: message.expectedRevision! })
         if (res.logs.some((l) => l.kind === 'dice')) play('dice')
         if (res.state.inventory.length > data.state.inventory.length) play('pickup')
         if (res.state.ending && !data.state.ending) play('ending')
         if (res.logs.length === 1 && res.logs[0].kind === 'system') play('deny')
-        setData((prev) => (prev ? { ...prev, state: res.state, logs: [...prev.logs, ...res.logs] } : prev))
-        setAiSuggestions(res.suggestedReplies)
+        setData((prev) => (prev?.world.id === worldId ? { ...prev, world: res.world ?? prev.world, revision: res.revision, state: res.state, logs: reconcilePlayerMessage(prev.logs, message.id, res.logs) } : prev))
+        if (activeWorldRef.current === worldId) {
+          setAiSuggestions(res.suggestedReplies)
+          setAiStatus(res.aiStatus)
+        }
       } catch (e) {
         play('deny')
-        setError((e as Error).message)
+        setData((prev) => prev?.world.id === worldId ? {
+          ...prev, logs: prev.logs.map((log) => log.id === message.id ? { ...message, deliveryState: 'failed' } : log),
+        } : prev)
+        if (activeWorldRef.current === worldId) setError((e as Error).message)
       } finally {
+        inFlightRef.current = false
         setBusy(false)
       }
     },
@@ -82,8 +115,9 @@ export default function App() {
     try {
       setData(await roleplayApi.resetSession(activeWorldId))
       setAiSuggestions(undefined)
+      setAiStatus(undefined)
       setError(null)
-      if (enterGameAfter) setScreen('game')
+      if (enterGameAfter) setScreen('character')
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -112,14 +146,23 @@ export default function App() {
         state={data.state}
         busy={busy}
         onSelectWorld={selectWorld}
-        onEnterGame={() => setScreen('game')}
+        onEnterGame={() => setScreen('character')}
         onResetAndEnter={() => handleReset(true)}
       />
     )
   }
 
+  if (screen === 'character') return <CharacterSetupScreen key={data.world.id} world={data.world} state={data.state} onBack={() => setScreen('world')} onStart={async (profile) => {
+    if (profile.name !== data.state.playerProfile?.name || profile.avatar !== data.state.playerProfile?.avatar) {
+      setData(await savePlayerProfile(data.world.id, profile))
+    }
+    setScreen('game')
+  }} />
+
   return (
     <AppLayout
+      key={data.world.id}
+      aiStatus={aiStatus}
       world={data.world}
       state={data.state}
       logs={data.logs}
@@ -128,6 +171,10 @@ export default function App() {
       error={error}
       onClearError={() => setError(null)}
       onAction={dispatch}
+      onRetryMessage={(id) => {
+        const message = data.logs.find((log) => log.id === id) as ChatEntry | undefined
+        if (message?.deliveryState === 'failed' && message.action) void dispatch(message.action, message)
+      }}
       onReset={() => handleReset(false)}
       onBackToWorlds={() => setScreen('world')}
     />

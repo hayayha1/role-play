@@ -4,13 +4,12 @@ import type { World } from '../../../server/types'
 interface Props {
   world: World
   locationName: string
-  turn: number
+  chapterLabel: string
   onBackToWorlds: () => void
 }
 
-export default function GameHeader({ world, locationName, turn, onBackToWorlds }: Props) {
-  const thumb = world.visual?.background || '/backgrounds/teahouse.png'
-  const chapter = Math.max(1, Math.floor(turn / 2) + 1)
+export default function GameHeader({ world, locationName, chapterLabel, onBackToWorlds }: Props) {
+  const thumb = world.visual?.cover || world.visual?.background || '/backgrounds/teahouse.png'
 
   return (
     <header className="relative z-20 flex h-14 shrink-0 items-center px-2 pt-2 sm:px-4">
@@ -31,7 +30,7 @@ export default function GameHeader({ world, locationName, turn, onBackToWorlds }
             <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/60" />
           </div>
           <div className="truncate text-[11px] text-white/65">
-            与她的故事 · 第 {chapter} 章 · {locationName}
+            {chapterLabel} · {locationName}
           </div>
         </div>
       </button>

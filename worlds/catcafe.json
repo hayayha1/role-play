@@ -282,5 +282,186 @@
       "title": "结局 · 打烊之夜",
       "text": "心情归零，你累得在面粉袋边睡着了。迷迷糊糊中，猫咪们叼来小毯子盖在你身上，团子把尾巴尖调成最暖的光。没关系，明早再试一次——烘焙屋的灯，永远为认真的人亮着。"
     }
-  }
+  },
+  "clock": {
+    "startMinutes": 1140,
+    "minutesPerTurn": 3,
+    "phases": [
+      {
+        "fromMinute": 0,
+        "label": "试营业前夜"
+      },
+      {
+        "fromMinute": 18,
+        "label": "面包出炉时"
+      },
+      {
+        "fromMinute": 36,
+        "label": "星光渐浓"
+      },
+      {
+        "fromMinute": 90,
+        "label": "开店准备中"
+      }
+    ]
+  },
+  "playerRole": {
+    "title": "星光烘焙屋的新店主",
+    "background": "你继承了奶奶留下的猫咖，明早就要迎接第一位客人。配方本却不见了，屋里的猫咪们似乎各自知道一点线索。",
+    "openingGoal": "先拿好星星灯，再到温室寻找奶奶的配方线索。",
+    "suggestedName": "小暖"
+  },
+  "quests": [
+    {
+      "id": "prepare",
+      "title": "准备照明工具",
+      "description": "到烘焙间找到星星灯，为幽暗区域的调查作准备。",
+      "focusObjectId": "star_lamp_obj",
+      "completeWhen": {
+        "flags": [
+          "taken_star_lamp_obj"
+        ]
+      }
+    },
+    {
+      "id": "trace",
+      "title": "追查关键线索",
+      "description": "前往星光温室，调查花圃，找出故事的突破口。",
+      "focusObjectId": "flower_bed",
+      "completeWhen": {
+        "flags": [
+          "found_flower_bed"
+        ]
+      }
+    },
+    {
+      "id": "key",
+      "title": "取得通行的钥匙",
+      "description": "调查储藏室里的猫窝。若光线不足，先准备照明；检定失败可以再试。",
+      "focusObjectId": "cat_bed",
+      "completeWhen": {
+        "flags": [
+          "opened_cat_bed"
+        ]
+      }
+    },
+    {
+      "id": "unlock",
+      "title": "打开最后的门",
+      "description": "把找到的钥匙用于阁楼小门，进入新的区域。",
+      "focusObjectId": "attic_door",
+      "completeWhen": {
+        "flags": [
+          "unlocked_attic"
+        ]
+      }
+    },
+    {
+      "id": "truth",
+      "title": "面对故事的答案",
+      "description": "进入阁楼，调查奶奶的配方匣，完成这次旅程。",
+      "focusObjectId": "recipe_box",
+      "completeWhen": {
+        "ending": "good"
+      }
+    }
+  ],
+  "clues": [
+    {
+      "id": "main_clue",
+      "title": "配方残页",
+      "text": "月见草的花圃下埋着一页塑封的纸——是奶奶配方本被叼走的那页！上面写着：『星光面包的秘诀：揉面时想着开心的事。』 被猫叼走又埋进花圃的配方页：『揉面时想着开心的事。』",
+      "source": "花圃",
+      "when": {
+        "flags": [
+          "found_flower_bed"
+        ]
+      }
+    },
+    {
+      "id": "key_clue",
+      "title": "猫爪钥匙",
+      "text": "你屏住呼吸，用猫条引开团子的注意，轻轻抽出了钥匙。全程没有一只猫睁眼。完美。",
+      "source": "猫窝",
+      "when": {
+        "flags": [
+          "opened_cat_bed"
+        ]
+      }
+    },
+    {
+      "id": "door_open",
+      "title": "阁楼已开启",
+      "text": "你已打开阁楼小门，可以前往阁楼继续调查。",
+      "source": "阁楼小门",
+      "when": {
+        "flags": [
+          "unlocked_attic"
+        ]
+      }
+    },
+    {
+      "id": "hint_tuanzi",
+      "title": "猫店长团子的提示",
+      "text": "「喵。阁楼的钥匙在储藏室猫窝底下。拿的时候轻一点——本店长在睡觉。吵醒了，扣你小鱼干。」",
+      "source": "猫店长团子",
+      "when": {
+        "flags": [
+          "hint_tuanzi"
+        ]
+      }
+    },
+    {
+      "id": "hint_xiaoman",
+      "title": "常客小满的提示",
+      "text": "「奶奶说过，星光面粉要在温室月光最亮的时候收。花圃下面好像埋着什么——我上次看见团子在那儿刨土来着！」",
+      "source": "常客小满",
+      "when": {
+        "flags": [
+          "hint_xiaoman"
+        ]
+      }
+    }
+  ],
+  "storyEvents": [
+    {
+      "id": "oven_purr",
+      "title": "烤箱里的呼噜",
+      "text": "烤箱传来一串均匀的呼噜声，橘猫的尾尖把屋内照得一明一暗。面包香也跟着浓了一点。",
+      "when": {
+        "minTurn": 3
+      }
+    },
+    {
+      "id": "xiaoman_arrives",
+      "title": "小满来帮忙",
+      "text": "小满从温室走进烘焙间，卷起袖口开始收拾案台。试营业前夜，你不再只有猫咪作伴。",
+      "when": {
+        "minTurn": 6
+      },
+      "moves": [
+        {
+          "npcId": "xiaoman",
+          "roomId": "baking"
+        }
+      ]
+    },
+    {
+      "id": "cat_approval",
+      "title": "店长的指引",
+      "text": "团子在你脚边绕了一圈，忽然把目光停在储藏室方向。它用尾巴尖轻轻碰了一下你的手。",
+      "when": {
+        "minTurn": 8,
+        "roomId": "lounge",
+        "minAffinity": {
+          "npcId": "tuanzi",
+          "value": 4
+        }
+      },
+      "npcLine": {
+        "npcId": "tuanzi",
+        "text": "喵。储藏室的猫窝，本店长允许你看看。轻一点，不许弄乱。"
+      }
+    }
+  ]
 }
