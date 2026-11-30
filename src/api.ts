@@ -1,6 +1,7 @@
 import type { Action, LlmConfigStatus, StateResponse, TtsConfigStatus, TurnResponse, WorldMeta } from '../server/types'
 
 const LLM_CONFIG_KEY = 'roleplay_llm_config'
+const API_BASE = '/functions/v1/app'
 
 export interface LocalLlmConfig {
   apiKey: string
@@ -12,7 +13,7 @@ let sessionReady: Promise<void> | undefined
 let context = ''
 const revisions = new Map<string, number>()
 export function ensureSession(): Promise<void> {
-  return sessionReady ??= fetch('/api/session', { method: 'POST', credentials: 'same-origin', headers: { 'X-Roleplay-Client': '1' } }).then(async (res) => {
+  return sessionReady ??= fetch(`${API_BASE}/api/session`, { method: 'POST', credentials: 'same-origin', headers: { 'X-Roleplay-Client': '1' } }).then(async (res) => {
     if (!res.ok) throw new Error('无法建立游戏会话，请刷新重试。')
     context = (await res.json()).context || ''
   }).catch((error) => { sessionReady = undefined; throw error })
@@ -71,7 +72,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   await ensureSession()
   headers.set('X-Roleplay-Client', '1')
   headers.set('X-Roleplay-Session', context)
-  const res = await fetch(url, { ...init, headers, credentials: 'same-origin' })
+  const res = await fetch(API_BASE + url, { ...init, headers, credentials: 'same-origin' })
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: string } | null
     if (res.status === 401) sessionReady = undefined
@@ -145,14 +146,14 @@ export async function testLlmConfig(cfg: LocalLlmConfig): Promise<{ ok: boolean;
   await ensureSession()
   headers['X-Roleplay-Client'] = '1'
   headers['X-Roleplay-Session'] = context
-  const res = await fetch('/api/config/test', { method: 'POST', headers, credentials: 'same-origin' })
+  const res = await fetch(`${API_BASE}/api/config/test`, { method: 'POST', headers, credentials: 'same-origin' })
   return res.json()
 }
 
 interface LocalTtsConfig { apiKey: string; defaultVoiceId: string; autoPlayNpc: boolean; npcVoices: Record<string, string> }
 function getLocalTtsConfig(): LocalTtsConfig {
-  try { return { apiKey: '', defaultVoiceId: 'voc_u3nxkd5578wc', autoPlayNpc: false, npcVoices: {}, ...JSON.parse(sessionStorage.getItem('roleplay_tts') || '{}') } }
-  catch { return { apiKey: '', defaultVoiceId: 'voc_u3nxkd5578wc', autoPlayNpc: false, npcVoices: {} } }
+  try { return { apiKey: '', defaultVoiceId: 'voc_u3nxkd5578wc', autoPlayNpc: true, npcVoices: {}, ...JSON.parse(sessionStorage.getItem('roleplay_tts') || '{}') } }
+  catch { return { apiKey: '', defaultVoiceId: 'voc_u3nxkd5578wc', autoPlayNpc: true, npcVoices: {} } }
 }
 function ttsHeaders() {
   const cfg = getLocalTtsConfig()
@@ -180,7 +181,7 @@ export async function fetchNpcSpeechAudio(params: {
 }): Promise<Blob> {
   await ensureSession()
   const cfg = getLocalTtsConfig()
-  const res = await fetch('/api/tts/speak', {
+  const res = await fetch(`${API_BASE}/api/tts/speak`, {
     credentials: 'same-origin',
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...ttsHeaders() },

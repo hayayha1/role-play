@@ -9,6 +9,7 @@
     "dev:server": "tsx server/index.ts",
     "dev:client": "vite",
     "build": "tsc --noEmit && vite build && node scripts/build-server.mjs",
+    "build:function": "node scripts/build-function.mjs",
     "start": "tsx server/index.ts",
     "start:prod": "node server-dist/server/index.js",
     "backup": "node server-dist/scripts/backup.js",

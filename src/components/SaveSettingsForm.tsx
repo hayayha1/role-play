@@ -28,7 +28,7 @@ export default function SaveSettingsForm() {
         void run(async () => { await restoreSession(restoreCode.trim()); window.location.reload() })
       }}>恢复存档</button></div>
       <div className="flex gap-4 border-t border-white/10 pt-3">
-        <a href="/api/saves/export" download="roleplay-saves.json">导出存档副本</a>
+        <a href="/functions/v1/app/api/saves/export" download="roleplay-saves.json">导出存档副本</a>
         <button type="button" disabled={busy} onClick={() => {
           if (!window.confirm('退出后需用恢复码找回存档。已保存恢复码了吗？当前浏览器的个人密钥也会清除。')) return
           void run(async () => { await logoutMyDevice(); window.location.reload() })
